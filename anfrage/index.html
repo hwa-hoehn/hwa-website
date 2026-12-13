@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://hwa-hoehn.de/anfrage/">
 <link rel="preload" href="/assets/fonts/instrument-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css?v=2026121303">
-<link rel="stylesheet" href="/anfrage/anfrage.css?v=4">
+<link rel="stylesheet" href="/anfrage/anfrage.css?v=5">
 <link rel="icon" href="/assets/hwa-favicon/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/hwa-favicon/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/hwa-favicon/apple-touch-icon.png">
@@ -48,17 +48,18 @@
     <p class="start-small start-reset" id="start-reset" hidden>Gespeicherte Angaben auf diesem Gerät: <button type="button" class="a-link" id="neu">Neu beginnen</button></p>
   </section>
 
-  <!-- 1 -->
   <section class="step step-q" data-step="q1" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Worum geht es?</h2></legend>
-      <div class="opts">
+      <div class="opts ">
         <label class="opt"><input type="radio" name="anliegen" value="Neue Website"><span>Neue Website</span></label>
         <label class="opt"><input type="radio" name="anliegen" value="Bestehende Website erneuern"><span>Bestehende Website erneuern</span></label>
         <label class="opt"><input type="radio" name="anliegen" value="Kostenloser Website-Check meiner Seite"><span>Kostenloser Website-Check meiner Seite</span></label>
         <label class="opt"><input type="radio" name="anliegen" value="Eintrag bei Google Maps"><span>Eintrag bei Google Maps</span></label>
         <label class="opt"><input type="radio" name="anliegen" value="Ein Programm, das Arbeit abnimmt"><span>Ein Programm, das Arbeit abnimmt</span></label>
         <label class="opt"><input type="radio" name="anliegen" value="Weiß ich noch nicht"><span>Weiß ich noch nicht</span></label>
+        <label class="opt"><input type="radio" name="anliegen" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="anliegen" hidden><label for="anliegen_anders">Was genau?</label><input class="a-in" type="text" id="anliegen_anders" name="anliegen_anders" maxlength="200" placeholder="Was genau?" autocomplete="off"></div>
       </div>
       <p class="q-hint">Danach dürfen Sie jede Frage leer lassen.</p>
     </fieldset>
@@ -92,21 +93,22 @@
     </fieldset>
   </section>
 
-  <!-- 2 -->
   <section class="step step-q" data-step="q2" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Ihr Betrieb</h2></legend>
       <fieldset class="sub">
         <legend class="sub-title">Branche</legend>
-        <div class="opts opts-2">
-          <label class="opt"><input type="radio" name="branche" value="Handwerk"><span>Handwerk</span></label>
-          <label class="opt"><input type="radio" name="branche" value="Gastronomie"><span>Gastronomie</span></label>
-          <label class="opt"><input type="radio" name="branche" value="Friseur und Kosmetik"><span>Friseur und Kosmetik</span></label>
-          <label class="opt"><input type="radio" name="branche" value="Handel"><span>Handel</span></label>
-          <label class="opt"><input type="radio" name="branche" value="Praxis und Gesundheit"><span>Praxis und Gesundheit</span></label>
-          <label class="opt"><input type="radio" name="branche" value="Verein"><span>Verein</span></label>
-          <label class="opt"><input type="radio" name="branche" value="Sonstiges"><span>Sonstiges</span></label>
-        </div>
+      <div class="opts opts-2">
+        <label class="opt"><input type="radio" name="branche" value="Handwerk"><span>Handwerk</span></label>
+        <label class="opt"><input type="radio" name="branche" value="Gastronomie"><span>Gastronomie</span></label>
+        <label class="opt"><input type="radio" name="branche" value="Friseur und Kosmetik"><span>Friseur und Kosmetik</span></label>
+        <label class="opt"><input type="radio" name="branche" value="Handel"><span>Handel</span></label>
+        <label class="opt"><input type="radio" name="branche" value="Praxis und Gesundheit"><span>Praxis und Gesundheit</span></label>
+        <label class="opt"><input type="radio" name="branche" value="Verein"><span>Verein</span></label>
+        <label class="opt"><input type="radio" name="branche" value="Sonstiges"><span>Sonstiges</span></label>
+        <label class="opt"><input type="radio" name="branche" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="branche" hidden><label for="branche_anders">Was genau?</label><input class="a-in" type="text" id="branche_anders" name="branche_anders" maxlength="200" placeholder="Zum Beispiel Fotografie" autocomplete="off"></div>
+      </div>
       </fieldset>
       <div class="fld">
         <label for="betrieb">Name des Betriebs <span class="opt-note">(optional)</span></label>
@@ -119,7 +121,6 @@
     </fieldset>
   </section>
 
-  <!-- 3 -->
   <section class="step step-q" data-step="q3" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Was sollen Besucher tun?</h2></legend>
@@ -131,11 +132,16 @@
         <label class="opt"><input type="checkbox" name="besucher" value="Anfrage schreiben"><span>Anfrage schreiben</span></label>
         <label class="opt"><input type="checkbox" name="besucher" value="Speisekarte oder Angebot ansehen"><span>Speisekarte oder Angebot ansehen</span></label>
         <label class="opt"><input type="checkbox" name="besucher" value="Sich informieren"><span>Sich informieren</span></label>
+        <label class="opt"><input type="checkbox" name="besucher" value="Online bestellen oder kaufen"><span>Online bestellen oder kaufen</span></label>
+        <label class="opt"><input type="checkbox" name="besucher" value="Tisch reservieren"><span>Tisch reservieren</span></label>
+        <label class="opt"><input type="checkbox" name="besucher" value="Gutschein kaufen"><span>Gutschein kaufen</span></label>
+        <label class="opt"><input type="checkbox" name="besucher" value="Sich bewerben"><span>Sich bewerben</span></label>
+        <label class="opt"><input type="checkbox" name="besucher" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="besucher" hidden><label for="besucher_anders">Was genau?</label><input class="a-in" type="text" id="besucher_anders" name="besucher_anders" maxlength="200" placeholder="Zum Beispiel Newsletter abonnieren" autocomplete="off"></div>
       </div>
     </fieldset>
   </section>
 
-  <!-- 4 -->
   <section class="step step-q" data-step="q4" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Was gehört auf die Seite?</h2></legend>
@@ -150,22 +156,39 @@
         <label class="opt"><input type="checkbox" name="inhalte" value="Online-Termine"><span>Online-Termine</span></label>
         <label class="opt"><input type="checkbox" name="inhalte" value="Stellenanzeigen"><span>Stellenanzeigen</span></label>
         <label class="opt"><input type="checkbox" name="inhalte" value="Mehrere Sprachen"><span>Mehrere Sprachen</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Referenzen und Projekte"><span>Referenzen und Projekte</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Kundenstimmen"><span>Kundenstimmen</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Anfahrt und Karte"><span>Anfahrt und Karte</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Neuigkeiten"><span>Neuigkeiten</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Veranstaltungen"><span>Veranstaltungen</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Häufige Fragen"><span>Häufige Fragen</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Downloads wie Preisliste"><span>Downloads wie Preisliste</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Shop"><span>Shop</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Gutscheine"><span>Gutscheine</span></label>
+        <label class="opt"><input type="checkbox" name="inhalte" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="inhalte" hidden><label for="inhalte_anders">Was genau?</label><input class="a-in" type="text" id="inhalte_anders" name="inhalte_anders" maxlength="200" placeholder="Zum Beispiel Rezepte" autocomplete="off"></div>
       </div>
     </fieldset>
   </section>
 
-  <!-- 5 -->
   <section class="step step-q" data-step="q5" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Welche Richtung passt?</h2></legend>
       <p class="q-hint q-hint-top">Eine oder zwei.</p>
       <div class="tiles">
-        <label class="opt tile t-klassisch"><input type="checkbox" name="richtung" value="Klassisch und seriös"><span class="tile-name">Klassisch und seriös</span><span class="tile-sample">Ihr Betrieb</span></label>
-        <label class="opt tile t-modern"><input type="checkbox" name="richtung" value="Modern und schlicht"><span class="tile-name">Modern und schlicht</span><span class="tile-sample"><span class="tile-block">Ihr Betrieb</span></span></label>
-        <label class="opt tile t-warm"><input type="checkbox" name="richtung" value="Warm und persönlich"><span class="tile-name">Warm und persönlich</span><span class="tile-sample">Ihr Betrieb</span></label>
-        <label class="opt tile t-technisch"><input type="checkbox" name="richtung" value="Technisch und klar"><span class="tile-name">Technisch und klar</span><span class="tile-sample">Ihr Betrieb</span></label>
-        <label class="opt tile t-traditionell"><input type="checkbox" name="richtung" value="Traditionell und bodenständig"><span class="tile-name">Traditionell und bodenständig</span><span class="tile-sample">Ihr Betrieb</span></label>
-        <label class="opt tile t-kreativ"><input type="checkbox" name="richtung" value="Kreativ und mutig"><span class="tile-name">Kreativ und mutig</span><span class="tile-sample">Ihr Betrieb</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Laut und plakativ"><span class="poster po-laut" aria-hidden="true"><span class="l1">Metzgerei</span><span class="l2">Bauer</span><span class="l3">Seit 1962</span></span><span class="tile-bar">Laut und plakativ</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Wie ein Magazin"><span class="poster po-mag" aria-hidden="true"><span class="m-top"><span>No. 04</span></span><span class="m-big">Atelier</span></span><span class="tile-bar">Wie ein Magazin</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Ruhig wie Apple"><span class="poster po-apple" aria-hidden="true"><span class="a1">Praxis<br>Lang.</span><span class="a2">Termine. Einfach.</span><span class="a3">Mehr erfahren</span></span><span class="tile-bar">Ruhig wie Apple</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Präzise wie ein Datenblatt"><span class="poster po-data" aria-hidden="true"><span class="d-bar"></span><span class="d1">Maschinen<br>bau Kohl</span><span class="d2"><span>Toleranz <b>0,01 mm</b></span><span>Lieferzeit <b>5 Tage</b></span></span></span><span class="tile-bar">Präzise wie ein Datenblatt</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Edel und leise"><span class="poster po-edel" aria-hidden="true"><span class="e-line"></span><span class="e1">Hotel<br>am Weiher</span><span class="e-line"></span></span><span class="tile-bar">Edel und leise</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Frech und eigen"><span class="poster po-frech" aria-hidden="true"><span class="f-circle"></span><span class="f-t"><span class="f1">Café</span><span class="f2">Krümel</span></span></span><span class="tile-bar">Frech und eigen</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Streng in Schwarz-Weiß"><span class="poster po-streng" aria-hidden="true"><span class="s1"><span>Kanzlei</span></span><span class="s2"><span>Weber</span></span></span><span class="tile-bar">Streng in Schwarz-Weiß</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Wie eine Zeitung"><span class="poster po-zeit" aria-hidden="true"><span class="z-head">Gasthof zur Post</span><span class="z-text"><span class="z-cap">A</span>m Marktplatz hat sich über Generationen eine Küche gehalten, die ohne Eile auskommt. Der Wirt kennt seine Lieferanten beim Vornamen, und wer sonntags kommt, sitzt selten allein am Tisch. Die Karte wechselt mit den Wochen, die Stube bleibt, wie sie war. Im Sommer wird draußen unter den Kastanien gedeckt, im Winter rückt man am Kachelofen zusammen. Am Marktplatz hat sich über Generationen eine Küche gehalten, die ohne Eile auskommt. Der Wirt kennt seine Lieferanten beim Vornamen, und wer sonntags kommt, sitzt selten allein am Tisch. Die Karte wechselt mit den Wochen, die Stube bleibt, wie sie war. Im Sommer wird draußen unter den Kastanien gedeckt, im Winter rückt man am Kachelofen zusammen. </span></span><span class="tile-bar">Wie eine Zeitung</span></label>
+        <label class="opt tile"><input type="checkbox" name="richtung" value="Fränkische Tradition"><span class="poster po-frank" aria-hidden="true"><span class="fr1">Brauerei<br>Hümmer</span><span class="fr-line"></span><span class="fr2">BAD BERNECK</span></span><span class="tile-bar">Fränkische Tradition</span></label>
+      </div>
+      <div class="opts opts-after">
+        <label class="opt"><input type="checkbox" name="richtung" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="richtung" hidden><label for="richtung_anders">Was genau?</label><input class="a-in" type="text" id="richtung_anders" name="richtung_anders" maxlength="200" placeholder="Zum Beispiel: verspielt, aber seriös" autocomplete="off"></div>
       </div>
       <p class="q-links">Beispiele zum Ansehen:
         <a href="/beispiele/schreinerei/" target="_blank" rel="noopener">Schreinerei<span class="sr-only"> (neuer Tab)</span></a>,
@@ -175,40 +198,89 @@
     </fieldset>
   </section>
 
-  <!-- 6 -->
   <section class="step step-q" data-step="q6" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Schrift</h2></legend>
       <div class="fonts">
-        <label class="opt fcard f-fein"><input type="radio" name="schrift" value="Fein und elegant"><span class="fcard-aa">Aa</span><span class="fcard-sample">Ihr Betrieb</span><span class="fcard-name">Fein und elegant</span></label>
-        <label class="opt fcard f-caslon"><input type="radio" name="schrift" value="Klassisch mit Serifen"><span class="fcard-aa">Aa</span><span class="fcard-sample">Ihr Betrieb</span><span class="fcard-name">Klassisch mit Serifen</span></label>
-        <label class="opt fcard f-klar"><input type="radio" name="schrift" value="Klar und modern"><span class="fcard-aa">Aa</span><span class="fcard-sample">Ihr Betrieb</span><span class="fcard-name">Klar und modern</span></label>
-        <label class="opt fcard f-kraeftig"><input type="radio" name="schrift" value="Kräftig und markant"><span class="fcard-aa">Aa</span><span class="fcard-sample">Ihr Betrieb</span><span class="fcard-name">Kräftig und markant</span></label>
+        <label class="opt fcard f-apple"><input type="radio" name="schrift" value="Ruhig wie Apple"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Ruhig wie Apple</span><span class="f-real">SF Pro</span></span><span class="f-note">Echt auf Apple-Geräten, auf anderen Geräten ähnlich.</span></label>
+        <label class="opt fcard f-klar"><input type="radio" name="schrift" value="Modern und klar"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Modern und klar</span><span class="f-real">Instrument Sans</span></span></label>
+        <label class="opt fcard f-bodoni"><input type="radio" name="schrift" value="Elegant mit Kontrast"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Elegant mit Kontrast</span><span class="f-real">Bodoni Moda</span></span></label>
+        <label class="opt fcard f-corm"><input type="radio" name="schrift" value="Leise und edel"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Leise und edel</span><span class="f-real">Cormorant Garamond Italic</span></span></label>
+        <label class="opt fcard f-barlow"><input type="radio" name="schrift" value="Schmal und laut"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Schmal und laut</span><span class="f-real">Barlow Condensed</span></span></label>
+        <label class="opt fcard f-mona"><input type="radio" name="schrift" value="Breit und technisch"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Breit und technisch</span><span class="f-real">Mona Sans, breit</span></span></label>
+        <label class="opt fcard f-brico"><input type="radio" name="schrift" value="Eigenwillig"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Eigenwillig</span><span class="f-real">Bricolage Grotesque</span></span></label>
+        <label class="opt fcard f-piaz"><input type="radio" name="schrift" value="Wie ein Buch"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Wie ein Buch</span><span class="f-real">Piazzolla</span></span></label>
+        <label class="opt fcard f-plex"><input type="radio" name="schrift" value="Schreibmaschine"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Schreibmaschine</span><span class="f-real">IBM Plex Mono</span></span></label>
+        <label class="opt fcard f-caslon"><input type="radio" name="schrift" value="Klassisch mit Serifen"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Klassisch mit Serifen</span><span class="f-real">Libre Caslon Text</span></span></label>
+        <label class="opt fcard f-fraktur"><input type="radio" name="schrift" value="Fraktur"><span class="f-sample" aria-hidden="true">Frisch gebacken seit 1962</span><span class="f-meta"><span class="f-char">Fraktur</span><span class="f-real">UnifrakturMaguntia</span></span></label>
       </div>
       <div class="opts opts-after">
         <label class="opt"><input type="radio" name="schrift" value="Egal, Ihr Vorschlag"><span>Egal, Ihr Vorschlag</span></label>
+        <label class="opt"><input type="radio" name="schrift" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="schrift" hidden><label for="schrift_anders">Welche Schrift? Gern auch ein Link</label><input class="a-in" type="text" id="schrift_anders" name="schrift_anders" maxlength="200" placeholder="Zum Beispiel: Futura, oder ein Link" autocomplete="off"></div>
       </div>
     </fieldset>
   </section>
 
-  <!-- 7 -->
   <section class="step step-q" data-step="q7" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Farben</h2></legend>
-      <div class="opts">
-        <label class="opt"><input type="radio" name="farben" value="Schwarz, Weiß und Grau"><span>Schwarz, Weiß und Grau</span><span class="sws" aria-hidden="true"><i style="background:#fff"></i><i style="background:#9a9a9a"></i><i style="background:#17181a"></i></span></label>
-        <label class="opt"><input type="radio" name="farben" value="Erdtöne"><span>Erdtöne</span><span class="sws" aria-hidden="true"><i style="background:#e8dcc4"></i><i style="background:#a47c52"></i><i style="background:#4a2f1d"></i></span></label>
-        <label class="opt"><input type="radio" name="farben" value="Eine kräftige Farbe"><span>Eine kräftige Farbe</span><span class="sws" aria-hidden="true"><i id="sw-kraeftig" style="background:#2f5bd8"></i></span></label>
-        <div class="cond" id="cond-farbe" hidden>
-          <label for="farbe_wert">Farbe wählen</label>
-          <div class="color-row"><input type="color" id="farbe_wert" name="farbe_wert" value="#2f5bd8"><output id="farbe-hex" for="farbe_wert">#2f5bd8</output></div>
+      <p class="q-hint q-hint-top">Nehmen Sie einen Vorschlag oder stellen Sie Ihre eigenen Farben zusammen.</p>
+      <h3 class="sec-h">Vorschläge</h3>
+      <div class="pals">
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Waldhaus"><span class="pal-strip" aria-hidden="true"><i style="background:#F2EEE4"></i><i style="background:#D9CFBC"></i><i style="background:#1E3A2F"></i><i style="background:#3F6B4E"></i><i style="background:#C8553D"></i></span><span class="pal-name">Waldhaus</span></label>
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Kupfer und Schiefer"><span class="pal-strip" aria-hidden="true"><i style="background:#F4F1EC"></i><i style="background:#D7D2CA"></i><i style="background:#2E3236"></i><i style="background:#B5651D"></i><i style="background:#E7B08A"></i></span><span class="pal-name">Kupfer und Schiefer</span></label>
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Salbei und Ton"><span class="pal-strip" aria-hidden="true"><i style="background:#F3F1EA"></i><i style="background:#C9D2C0"></i><i style="background:#33402F"></i><i style="background:#8A9A7B"></i><i style="background:#C4703F"></i></span><span class="pal-name">Salbei und Ton</span></label>
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Tomate und Creme"><span class="pal-strip" aria-hidden="true"><i style="background:#FBF6EC"></i><i style="background:#F1DFC4"></i><i style="background:#2A1B14"></i><i style="background:#D7261E"></i><i style="background:#F2A541"></i></span><span class="pal-name">Tomate und Creme</span></label>
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Petrol und Koralle"><span class="pal-strip" aria-hidden="true"><i style="background:#F2F5F4"></i><i style="background:#CFDDDB"></i><i style="background:#12343B"></i><i style="background:#1F6F78"></i><i style="background:#F07C5C"></i></span><span class="pal-name">Petrol und Koralle</span></label>
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Graphit und Signalgelb"><span class="pal-strip" aria-hidden="true"><i style="background:#F4F4F2"></i><i style="background:#D5D5D0"></i><i style="background:#1C1C1E"></i><i style="background:#3A3A3C"></i><i style="background:#FFD400"></i></span><span class="pal-name">Graphit und Signalgelb</span></label>
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Pflaume und Puder"><span class="pal-strip" aria-hidden="true"><i style="background:#FAF5F3"></i><i style="background:#EBD6D3"></i><i style="background:#2D1B2E"></i><i style="background:#6B2D5C"></i><i style="background:#D99A9F"></i></span><span class="pal-name">Pflaume und Puder</span></label>
+          <label class="pal"><input type="radio" name="farben_vorschlag" value="Schwarz-Weiß pur"><span class="pal-strip" aria-hidden="true"><i style="background:#FFFFFF"></i><i style="background:#E8E8E8"></i><i style="background:#111111"></i><i style="background:#555555"></i><i style="background:#E0302B"></i></span><span class="pal-name">Schwarz-Weiß pur</span></label>
+      </div>
+
+      <div class="cfg">
+        <div class="cfg-controls">
+          <h3 class="sec-h">Selbst zusammenstellen</h3>
+          <div class="fld fld-first">
+            <label for="haupt">Hauptfarbe</label>
+            <div class="color-row"><input type="color" id="haupt" name="farbe_haupt" value="#e0302b"><output id="haupt-hex" for="haupt">#e0302b</output></div>
+            <div class="dots" role="group" aria-label="Schnellwahl für die Hauptfarbe"><button type="button" class="dot" style="--c:#e0302b" data-c="#e0302b" aria-label="Rot" aria-pressed="false"></button><button type="button" class="dot" style="--c:#f2701b" data-c="#f2701b" aria-label="Orange" aria-pressed="false"></button><button type="button" class="dot" style="--c:#f5b800" data-c="#f5b800" aria-label="Gelb" aria-pressed="false"></button><button type="button" class="dot" style="--c:#7fa650" data-c="#7fa650" aria-label="Hellgrün" aria-pressed="false"></button><button type="button" class="dot" style="--c:#1f7a4d" data-c="#1f7a4d" aria-label="Grün" aria-pressed="false"></button><button type="button" class="dot" style="--c:#1f6f78" data-c="#1f6f78" aria-label="Petrol" aria-pressed="false"></button><button type="button" class="dot" style="--c:#2f5bd8" data-c="#2f5bd8" aria-label="Blau" aria-pressed="false"></button><button type="button" class="dot" style="--c:#1e3a8a" data-c="#1e3a8a" aria-label="Dunkelblau" aria-pressed="false"></button><button type="button" class="dot" style="--c:#6b2d5c" data-c="#6b2d5c" aria-label="Pflaume" aria-pressed="false"></button><button type="button" class="dot" style="--c:#c2185b" data-c="#c2185b" aria-label="Pink" aria-pressed="false"></button><button type="button" class="dot" style="--c:#a47c52" data-c="#a47c52" aria-label="Braun" aria-pressed="false"></button><button type="button" class="dot" style="--c:#2e3236" data-c="#2e3236" aria-label="Schiefer" aria-pressed="false"></button></div>
+          </div>
+          <fieldset class="sub">
+            <legend class="sub-title">Wie sollen die anderen Farben dazu passen?</legend>
+            <div class="opts harm"><label class="opt"><input type="radio" name="farben_harmonie" value="Ton in Ton"><span>Ton in Ton</span></label><label class="opt"><input type="radio" name="farben_harmonie" value="Benachbarte Farben"><span>Benachbarte Farben</span></label><label class="opt"><input type="radio" name="farben_harmonie" value="Gegenfarbe als Akzent"><span>Gegenfarbe als Akzent</span></label><label class="opt"><input type="radio" name="farben_harmonie" value="Dreiklang"><span>Dreiklang</span></label><label class="opt"><input type="radio" name="farben_harmonie" value="Ruhig mit einem Akzent" checked><span>Ruhig mit einem Akzent</span></label></div>
+          </fieldset>
         </div>
-        <label class="opt"><input type="radio" name="farben" value="Wir haben feste Firmenfarben"><span>Wir haben feste Firmenfarben</span></label>
+        <div class="cfg-prev">
+          <p class="probe-title">Vorschau</p>
+          <div class="site" id="site" aria-hidden="true">
+            <div class="site-bar"><span class="site-logo"></span><span class="site-nav"><i></i><i></i><i></i></span></div>
+            <div class="site-body">
+              <div class="site-h">Willkommen</div>
+              <p class="site-p">Hier steht ein kurzer Satz über Ihren Betrieb und was Sie anbieten.</p>
+              <span class="site-btn">Anfragen</span>
+              <div class="site-card"><span class="site-card-h">Öffnungszeiten</span><span class="site-card-p">Montag bis Freitag, 8 bis 17 Uhr</span></div>
+            </div>
+          </div>
+          <p class="a-hint" id="kontrast" role="status" hidden>Text schwer lesbar, dunklere Textfarbe wählen</p>
+        </div>
+        <div class="cfg-roles">
+          <div class="roles" id="roles"><label class="role"><input type="color" class="role-in" data-i="0" value="#ffffff" aria-label="Hintergrund, Farbe ändern"><span class="role-name">Hintergrund</span><span class="role-hex" id="rhex-0">#ffffff</span></label><label class="role"><input type="color" class="role-in" data-i="1" value="#ffffff" aria-label="Fläche, Farbe ändern"><span class="role-name">Fläche</span><span class="role-hex" id="rhex-1">#ffffff</span></label><label class="role"><input type="color" class="role-in" data-i="2" value="#ffffff" aria-label="Text, Farbe ändern"><span class="role-name">Text</span><span class="role-hex" id="rhex-2">#ffffff</span></label><label class="role"><input type="color" class="role-in" data-i="3" value="#ffffff" aria-label="Hauptfarbe, Farbe ändern"><span class="role-name">Hauptfarbe</span><span class="role-hex" id="rhex-3">#ffffff</span></label><label class="role"><input type="color" class="role-in" data-i="4" value="#ffffff" aria-label="Akzent, Farbe ändern"><span class="role-name">Akzent</span><span class="role-hex" id="rhex-4">#ffffff</span></label></div>
+          <p class="q-hint">Ein Klick auf ein Farbfeld ändert genau diese Farbe.</p>
+        </div>
+      </div>
+
+      <div class="opts opts-after opts-art">
+        <label class="opt"><input type="radio" name="farben_art" value="Firmenfarben"><span>Wir haben feste Firmenfarben</span></label>
         <div class="cond" id="cond-firmen" hidden>
-          <label for="firmenfarben">Welche Farben sind das?</label>
+          <span class="cond-l" id="fc-l">Bis zu drei Farbfelder (leere Felder bleiben leer)</span>
+          <div class="fc-row" role="group" aria-labelledby="fc-l"><input type="color" class="fc-in" data-i="0" value="#ffffff" data-set="0" aria-label="Firmenfarbe 1"><input type="color" class="fc-in" data-i="1" value="#ffffff" data-set="0" aria-label="Firmenfarbe 2"><input type="color" class="fc-in" data-i="2" value="#ffffff" data-set="0" aria-label="Firmenfarbe 3"><button type="button" class="a-link" id="fc-reset">Felder leeren</button></div>
+          <label for="firmenfarben">Welche Farben sind das? <span class="opt-note">(optional)</span></label>
           <input class="a-in" type="text" id="firmenfarben" name="firmenfarben" maxlength="200" placeholder="Zum Beispiel Dunkelgrün und Gold">
         </div>
-        <label class="opt"><input type="radio" name="farben" value="Ihr Vorschlag"><span>Ihr Vorschlag</span></label>
+        <label class="opt"><input type="radio" name="farben_art" value="Egal"><span>Egal, Ihr Vorschlag</span></label>
+        <label class="opt"><input type="radio" name="farben_art" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="farben_art" hidden><label for="farben_anders">Was genau?</label><input class="a-in" type="text" id="farben_anders" name="farben_anders" maxlength="200" placeholder="Zum Beispiel: Farben vom Logo" autocomplete="off"></div>
       </div>
     </fieldset>
   </section>
@@ -237,7 +309,6 @@
     </fieldset>
   </section>
 
-  <!-- 9 -->
   <section class="step step-q" data-step="q9" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Was ist schon da?</h2></legend>
@@ -248,6 +319,12 @@
         <label class="opt"><input type="checkbox" name="vorhanden" value="Texte"><span>Texte</span></label>
         <label class="opt"><input type="checkbox" name="vorhanden" value="Eigene Domain"><span>Eigene Domain</span></label>
         <label class="opt"><input type="checkbox" name="vorhanden" value="Bestehende Website"><span>Bestehende Website</span></label>
+        <label class="opt"><input type="checkbox" name="vorhanden" value="Social-Media-Kanäle"><span>Social-Media-Kanäle</span></label>
+        <label class="opt"><input type="checkbox" name="vorhanden" value="Google-Eintrag"><span>Google-Eintrag</span></label>
+        <label class="opt"><input type="checkbox" name="vorhanden" value="Visitenkarten oder Flyer"><span>Visitenkarten oder Flyer</span></label>
+        <label class="opt"><input type="checkbox" name="vorhanden" value="Videos"><span>Videos</span></label>
+        <label class="opt"><input type="checkbox" name="vorhanden" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="vorhanden" hidden><label for="vorhanden_anders">Was genau?</label><input class="a-in" type="text" id="vorhanden_anders" name="vorhanden_anders" maxlength="200" placeholder="Zum Beispiel Maskottchen" autocomplete="off"></div>
       </div>
       <div class="fld" id="cond-vorh" hidden>
         <label for="bestehende_website">Adresse Ihrer bestehenden Website</label>
@@ -256,14 +333,15 @@
     </fieldset>
   </section>
 
-  <!-- 10 -->
   <section class="step step-q" data-step="q10" hidden>
     <fieldset>
       <legend class="q-title"><h2 tabindex="-1">Wann soll es losgehen?</h2></legend>
-      <div class="opts">
+      <div class="opts ">
         <label class="opt"><input type="radio" name="zeitpunkt" value="So bald wie möglich"><span>So bald wie möglich</span></label>
         <label class="opt"><input type="radio" name="zeitpunkt" value="In den nächsten drei Monaten"><span>In den nächsten drei Monaten</span></label>
         <label class="opt"><input type="radio" name="zeitpunkt" value="Kein fester Zeitpunkt"><span>Kein fester Zeitpunkt</span></label>
+        <label class="opt"><input type="radio" name="zeitpunkt" value="Anderes"><span>Anderes</span></label>
+        <div class="cond cond-anders" data-for="zeitpunkt" hidden><label for="zeitpunkt_anders">Was genau?</label><input class="a-in" type="text" id="zeitpunkt_anders" name="zeitpunkt_anders" maxlength="200" placeholder="Zum Beispiel: nach dem Umbau im Frühjahr" autocomplete="off"></div>
       </div>
     </fieldset>
   </section>
@@ -337,6 +415,6 @@
     </nav>
   </div>
 </footer>
-<script src="/anfrage/anfrage.js?v=3"></script>
+<script src="/anfrage/anfrage.js?v=4"></script>
 </body>
 </html>
