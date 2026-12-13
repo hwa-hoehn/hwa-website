@@ -233,7 +233,7 @@ legend + .opts, legend + .tiles, legend + .fonts { margin-top: 24px; }
 @media (min-width: 700px) { .pals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; } .pal { flex: none; } }
 
 .cfg { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 40px; margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--edge); }
-@media (min-width: 860px) { .cfg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cfg-prev { position: sticky; top: 16px; align-self: start; } }
+@media (min-width: 860px) { .cfg { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cfg-prev { align-self: start; } .roles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .cfg .sub { margin-top: 8px; }
 .harm { clear: both; }
 .harm .opt { min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
