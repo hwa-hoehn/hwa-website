@@ -25,6 +25,12 @@
 @font-face { font-family: 'A Fira'; src: url('/anfrage/fonts/fira-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'A Fira'; src: url('/anfrage/fonts/fira-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: 'A Hanken'; src: url('/anfrage/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Playfair'; src: url('/anfrage/fonts/playfair-display-vf-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A DMSerif'; src: url('/anfrage/fonts/dm-serif-display-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A DMSans'; src: url('/anfrage/fonts/dm-sans-vf-latin-wght-normal.woff2') format('woff2'); font-weight: 100 1000; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Space'; src: url('/anfrage/fonts/space-grotesk-vf-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Fraunces'; src: url('/anfrage/fonts/fraunces-vf-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Syne'; src: url('/anfrage/fonts/syne-vf-latin-wght-normal.woff2') format('woff2'); font-weight: 400 800; font-style: normal; font-display: swap; }
 @font-face { font-family: 'A Plex Sans'; src: url('/anfrage/fonts/plex-sans-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'A Plex Sans'; src: url('/anfrage/fonts/plex-sans-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
 
@@ -41,6 +47,12 @@ body.fonts-ready {
   --f-plex: 'A Plex', ui-monospace, Menlo, monospace;
   --f-jost: 'A Jost', 'Century Gothic', Arial, sans-serif;
   --f-geist: 'A Geist', Arial, sans-serif;
+  --f-playfair: 'A Playfair', Georgia, serif;
+  --f-dmserif: 'A DMSerif', Georgia, serif;
+  --f-dmsans: 'A DMSans', Arial, sans-serif;
+  --f-space: 'A Space', Arial, sans-serif;
+  --f-fraunces: 'A Fraunces', Georgia, serif;
+  --f-syne: 'A Syne', Arial, sans-serif;
   --f-noto: 'A Noto', Georgia, serif;
   --f-albert: 'A Albert', Arial, sans-serif;
   --f-atk: 'A Atkinson', Arial, sans-serif;
@@ -288,6 +300,12 @@ legend + .grp-h { margin-top: 20px; }
 .f-ny .f-sample { font-family: ui-serif, "New York", Georgia, serif; font-weight: 500; }
 .f-rounded .f-sample { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 600; }
 .f-geist .f-sample { font-family: var(--f-geist, Arial, sans-serif); font-weight: 500; }
+.f-playfair .f-sample { font-family: var(--f-playfair, Georgia, serif); font-weight: 600; }
+.f-dmserif .f-sample { font-family: var(--f-dmserif, Georgia, serif); font-weight: 400; }
+.f-dmsans .f-sample { font-family: var(--f-dmsans, Arial, sans-serif); font-weight: 500; }
+.f-space .f-sample { font-family: var(--f-space, Arial, sans-serif); font-weight: 600; }
+.f-fraunces .f-sample { font-family: var(--f-fraunces, Georgia, serif); font-weight: 600; }
+.f-syne .f-sample { font-family: var(--f-syne, Arial, sans-serif); font-weight: 700; }
 .f-mona .f-sample { font-family: var(--f-mona, Arial, sans-serif); font-weight: 700; font-stretch: 125%; font-size: 24px; }
 .f-plexs .f-sample { font-family: var(--f-plexs, Arial, sans-serif); font-weight: 600; }
 .f-fira .f-sample { font-family: var(--f-fira, Arial, sans-serif); font-weight: 600; }
