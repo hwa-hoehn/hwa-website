@@ -214,11 +214,6 @@
 
 /* Im Advent */
 .rc-stats { max-width: 640px; margin-bottom: clamp(40px, 5vw, 64px); }
-.rc-chart { margin: 0; }
-.rc-chart-scroll { overflow-x: auto; border-radius: 4px; -webkit-overflow-scrolling: touch; }
-.rc-chart img { width: 100%; height: auto; border: 1px solid var(--line); }
-.rc-chart figcaption { margin-top: 16px; }
-@media (max-width: 780px) { .rc-chart img { width: 640px; max-width: none; } }
 
 /* Abschluss */
 .rc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
