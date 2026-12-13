@@ -8,7 +8,7 @@
   const PROG = 'Ein Programm, das Arbeit abnimmt';
   const MAIN_FLOW = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9', 'q10'];
   const FONT_STEPS = ['q5', 'q6', 'q7', 'q8', 'q9', 'q10'];
-  const WIDTH = { q5: 'is-mid', q6: 'is-wide', q7: 'is-wide', summary: 'is-wide' };
+  const WIDTH = { q5: 'is-wide', q6: 'is-wide', q7: 'is-wide', summary: 'is-wide' };
   const AN = 'Anderes';
   const ART = ['Vorschlag', 'Selbst', 'Firmenfarben', 'Egal', 'Anderes'];
   const andersKey = (n) => (n === 'farben_art' ? 'farben_anders' : n + '_anders');
@@ -455,25 +455,47 @@
     'Laut und plakativ': { font: "var(--f-barlow, 'Arial Narrow', sans-serif)", w: 700, up: true, bg: '#ff5b14', fg: '#000000', ac: '#000000' },
     'Wie ein Magazin': { font: 'var(--f-bodoni, Georgia, serif)', w: 400, it: true, bg: '#f3efe7', fg: '#111111', ac: '#111111' },
     'Ruhig wie Apple': { font: SYS, w: 700, bg: '#f5f5f7', fg: '#1d1d1f', ac: '#0071e3' },
-    'Präzise wie ein Datenblatt': { font: 'var(--f-mona, Arial, sans-serif)', w: 700, st: 125, bg: '#ffffff', fg: '#111111', ac: '#e63312' },
+    'Präzise wie ein Datenblatt': { font: 'var(--f-archivo, Arial, sans-serif)', w: 700, st: 125, bg: '#ffffff', fg: '#111111', ac: '#e63312' },
     'Edel und leise': { font: 'var(--f-corm, Georgia, serif)', w: 500, it: true, bg: '#1e3a2f', fg: '#efe8d8', ac: '#efe8d8' },
     'Frech und eigen': { font: 'var(--f-brico, Arial, sans-serif)', w: 800, bg: '#ffc2d9', fg: '#d7261e', ac: '#d7261e' },
     'Streng in Schwarz-Weiß': { font: "var(--f-archivo, 'Arial Narrow', sans-serif)", w: 800, st: 62, up: true, bg: '#ffffff', fg: '#111111', ac: '#111111' },
-    'Wie eine Zeitung': { font: 'var(--f-piaz, Georgia, serif)', w: 700, bg: '#ece6da', fg: '#111111', ac: '#111111' },
-    'Fränkische Tradition': { font: 'var(--f-fraktur, Georgia, serif)', w: 400, bg: '#2b1a12', fg: '#f0e6d2', ac: '#c9a24a' }
+    'Fränkische Tradition': { font: 'var(--f-fraktur, Georgia, serif)', w: 400, bg: '#2b1a12', fg: '#f0e6d2', ac: '#c9a24a' },
+    'Schweizer Raster': { font: '"Helvetica Neue", Helvetica, Arial, sans-serif', w: 700, bg: '#ffffff', fg: '#111111', ac: '#e2001a' },
+    'Modehaus': { font: "var(--f-jost, 'Century Gothic', Arial, sans-serif)", w: 500, up: true, bg: '#ffffff', fg: '#000000', ac: '#000000' },
+    'Bauhaus': { font: "var(--f-jost, 'Century Gothic', Arial, sans-serif)", w: 500, bg: '#efebe2', fg: '#111111', ac: '#d6402b' },
+    'Siebziger': { font: 'var(--f-brico, Arial, sans-serif)', w: 800, bg: '#f4e9d4', fg: '#5b3a1e', ac: '#e07a1f' },
+    'Nachtleben': { font: "var(--f-archivo, 'Arial Narrow', sans-serif)", w: 800, st: 62, up: true, bg: '#0c0b10', fg: '#ff2e88', ac: '#ff2e88' },
+    'Roh und direkt': { font: 'var(--f-plex, ui-monospace, Menlo, monospace)', w: 500, bg: '#e4e4e4', fg: '#000000', ac: '#0000ee' },
+    'Autohaus Premium': { font: 'var(--f-mona, Arial, sans-serif)', w: 300, st: 125, up: true, bg: '#0a0a0a', fg: '#ffffff', ac: '#d5001c' },
+    'Natürlich': { font: 'var(--f-noto, Georgia, serif)', w: 300, it: true, bg: '#f3efe3', fg: '#5e6b3a', ac: '#5e6b3a' }
   };
   const SCHRIFT = {
-    'Ruhig wie Apple': { font: SYS, w: 600 },
-    'Modern und klar': { font: "'Instrument Sans', sans-serif", w: 600 },
-    'Elegant mit Kontrast': { font: 'var(--f-bodoni, Georgia, serif)', w: 500 },
-    'Leise und edel': { font: 'var(--f-corm, Georgia, serif)', w: 500, it: true },
-    'Schmal und laut': { font: "var(--f-barlow, 'Arial Narrow', sans-serif)", w: 700, up: true },
-    'Breit und technisch': { font: 'var(--f-mona, Arial, sans-serif)', w: 700, st: 125 },
-    'Eigenwillig': { font: 'var(--f-brico, Arial, sans-serif)', w: 800 },
-    'Wie ein Buch': { font: 'var(--f-piaz, Georgia, serif)', w: 600 },
-    'Schreibmaschine': { font: 'var(--f-plex, ui-monospace, monospace)', w: 500 },
-    'Klassisch mit Serifen': { font: 'var(--f-caslon, Georgia, serif)', w: 400 },
-    'Fraktur': { font: 'var(--f-fraktur, Georgia, serif)', w: 400 }
+    'Helvetica': { font: '"Helvetica Neue", Helvetica, Arial, sans-serif', w: 500 },
+    'Georgia': { font: 'Georgia, serif', w: 400 },
+    'Verdana': { font: 'Verdana, sans-serif', w: 400 },
+    'Garamond-Art': { font: 'var(--f-corm, Georgia, serif)', w: 500, it: true },
+    'Didone': { font: 'var(--f-bodoni, Georgia, serif)', w: 500 },
+    'Caslon': { font: 'var(--f-caslon, Georgia, serif)', w: 400 },
+    'Futura-Art': { font: "var(--f-jost, 'Century Gothic', Arial, sans-serif)", w: 500 },
+    'DIN-Art': { font: "var(--f-barlow, 'Arial Narrow', sans-serif)", w: 700, up: true },
+    'Fraktur': { font: 'var(--f-fraktur, Georgia, serif)', w: 400 },
+    'SF Pro': { font: SYS, w: 600 },
+    'New York': { font: 'ui-serif, "New York", Georgia, serif', w: 500 },
+    'SF Rounded': { font: 'ui-rounded, "SF Pro Rounded", system-ui, sans-serif', w: 600 },
+    'Geist': { font: 'var(--f-geist, Arial, sans-serif)', w: 500 },
+    'Mona Sans breit': { font: 'var(--f-mona, Arial, sans-serif)', w: 700, st: 125 },
+    'IBM Plex Sans': { font: 'var(--f-plexs, Arial, sans-serif)', w: 600 },
+    'Fira Sans': { font: 'var(--f-fira, Arial, sans-serif)', w: 600 },
+    'Atkinson Hyperlegible': { font: 'var(--f-atk, Arial, sans-serif)', w: 600 },
+    'Instrument Sans': { font: "'Instrument Sans', sans-serif", w: 600 },
+    'Hanken Grotesk': { font: 'var(--f-hank, Arial, sans-serif)', w: 500 },
+    'Albert Sans': { font: 'var(--f-albert, Arial, sans-serif)', w: 500 },
+    'Bricolage Grotesque': { font: 'var(--f-brico, Arial, sans-serif)', w: 800 },
+    'Familjen Grotesk': { font: 'var(--f-famj, Arial, sans-serif)', w: 600 },
+    'Commissioner': { font: 'var(--f-comm, Arial, sans-serif)', w: 600 },
+    'Noto Serif Display Light': { font: 'var(--f-noto, Georgia, serif)', w: 300 },
+    'Piazzolla': { font: 'var(--f-piaz, Georgia, serif)', w: 600 },
+    'IBM Plex Mono': { font: 'var(--f-plex, ui-monospace, monospace)', w: 500 }
   };
 
   function renderProbe(s) {

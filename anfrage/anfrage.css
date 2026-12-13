@@ -13,6 +13,21 @@
 @font-face { font-family: 'A Piazzolla'; src: url('/anfrage/fonts/piazzolla-latin-opsz-italic.woff2') format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
 @font-face { font-family: 'A Plex'; src: url('/anfrage/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
 
+@font-face { font-family: 'A Jost'; src: url('/beispiele/schreinerei/fonts/jost-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Jost'; src: url('/beispiele/schreinerei/fonts/jost-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Geist'; src: url('/beispiele/gasthof/fonts/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Noto'; src: url('/beispiele/friseur/fonts/noto-serif-display-latin-300-normal.woff2') format('woff2'); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Noto'; src: url('/beispiele/friseur/fonts/noto-serif-display-latin-300-italic.woff2') format('woff2'); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: 'A Albert'; src: url('/anfrage/fonts/albert-sans.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Atkinson'; src: url('/anfrage/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Commissioner'; src: url('/anfrage/fonts/commissioner-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Familjen'; src: url('/anfrage/fonts/familjen-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Fira'; src: url('/anfrage/fonts/fira-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Fira'; src: url('/anfrage/fonts/fira-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Hanken'; src: url('/anfrage/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Plex Sans'; src: url('/anfrage/fonts/plex-sans-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'A Plex Sans'; src: url('/anfrage/fonts/plex-sans-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+
 body.fonts-ready {
   --f-bodoni: 'A Bodoni', Georgia, serif;
   --f-caslon: 'A Caslon', Georgia, serif;
@@ -24,6 +39,16 @@ body.fonts-ready {
   --f-brico: 'A Brico', Arial, sans-serif;
   --f-piaz: 'A Piazzolla', Georgia, serif;
   --f-plex: 'A Plex', ui-monospace, Menlo, monospace;
+  --f-jost: 'A Jost', 'Century Gothic', Arial, sans-serif;
+  --f-geist: 'A Geist', Arial, sans-serif;
+  --f-noto: 'A Noto', Georgia, serif;
+  --f-albert: 'A Albert', Arial, sans-serif;
+  --f-atk: 'A Atkinson', Arial, sans-serif;
+  --f-comm: 'A Commissioner', Arial, sans-serif;
+  --f-famj: 'A Familjen', Arial, sans-serif;
+  --f-fira: 'A Fira', Arial, sans-serif;
+  --f-hank: 'A Hanken', Arial, sans-serif;
+  --f-plexs: 'A Plex Sans', Arial, sans-serif;
 }
 
 :root {
@@ -127,6 +152,7 @@ legend + .opts, legend + .tiles, legend + .fonts { margin-top: 24px; }
 /* Richtungen: neun kleine Plakate */
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 700px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 1000px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 339px) { .tiles { grid-template-columns: 1fr; } }
 .tile { --ck: #fff; display: block; container-type: inline-size; aspect-ratio: 4 / 5; min-height: 0; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: #fff; }
 .tile:has(input:checked) { border: 0; box-shadow: none; background: #fff; }
@@ -156,7 +182,7 @@ legend + .opts, legend + .tiles, legend + .fonts { margin-top: 24px; }
 
 .po-data { display: flex !important; flex-direction: column; justify-content: space-between; padding: 14px 12px; color: #111; background-color: #fff; background-image: repeating-linear-gradient(0deg, rgb(0 0 0 / .08) 0 1px, transparent 1px 12px), repeating-linear-gradient(90deg, rgb(0 0 0 / .08) 0 1px, transparent 1px 12px); }
 .po-data .d-bar { width: 9cqw; height: 3px; margin-bottom: 8px; background: #E63312; }
-.po-data .d1 { font-family: var(--f-mona, Arial, sans-serif); font-weight: 700; font-stretch: 125%; font-size: 9.6cqw; line-height: 1.04; text-transform: uppercase; white-space: nowrap; }
+.po-data .d1 { font-family: var(--f-archivo, Arial, sans-serif); font-weight: 700; font-stretch: 125%; font-size: 11cqw; line-height: 1.04; text-transform: uppercase; white-space: nowrap; }
 .po-data .d2 { font-family: var(--f-plex, ui-monospace, monospace); font-weight: 500; font-size: 11px; line-height: 1.55; background: rgb(255 255 255 / .85); align-self: flex-start; padding: 2px 4px; }
 .po-data .d2 span { display: block; white-space: nowrap; }
 .po-data .d2 b { font-weight: 500; color: #E63312; }
@@ -178,10 +204,6 @@ legend + .opts, legend + .tiles, legend + .fonts { margin-top: 24px; }
 .po-streng .s2 { padding-top: 6cqw; }
 .po-streng .s2 > span { transform-origin: left top; }
 
-.po-zeit { display: flex !important; flex-direction: column; padding: 9px 10px; background: #ECE6DA; color: #1a1a1a; font-family: var(--f-piaz, Georgia, serif); }
-.po-zeit .z-head { padding-bottom: 5px; border-bottom: 3px double #111; font-style: italic; font-weight: 600; font-size: 8cqw; line-height: 1.1; text-align: left; padding-left: 1px; white-space: nowrap; }
-.po-zeit .z-text { flex: 1; min-height: 0; margin-top: 6px; overflow: hidden; columns: 2; column-gap: 8px; column-fill: auto; font-size: 6px; line-height: 1.3; text-align: justify; hyphens: auto; display: block; }
-.po-zeit .z-cap { float: left; margin: 1px 3px 0 0; font-size: 21px; line-height: .8; font-weight: 800; }
 
 .po-frank { display: flex !important; flex-direction: column; align-items: center; justify-content: center; background: #2B1A12; color: #F0E6D2; text-align: center; }
 .po-frank::before { content: ""; position: absolute; inset: 9px; border: 1px solid #C9A24A; }
@@ -189,7 +211,60 @@ legend + .opts, legend + .tiles, legend + .fonts { margin-top: 24px; }
 .po-frank .fr-line { width: 30cqw; height: 1px; margin: 5cqw 0; background: #C9A24A; }
 .po-frank .fr2 { font-family: var(--font-sans); font-size: 10px; font-weight: 500; letter-spacing: .3em; padding-left: .3em; }
 
+/* Neue Plakate */
+.po-swiss { background: #fff; color: #111; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+.po-swiss .sw-sq { position: absolute; z-index: 1; left: 6cqw; top: 6cqw; width: 15cqw; height: 15cqw; background: #E2001A; }
+.po-swiss .sw-n { position: absolute; left: -5cqw; top: 17cqw; font-size: 66cqw; font-weight: 700; line-height: .8; letter-spacing: -.06em; white-space: nowrap; }
+.po-swiss .sw-t { position: absolute; right: 5cqw; bottom: 5cqw; width: 58cqw; padding-top: 5px; border-top: 2px solid #111; font-size: 6.6cqw; line-height: 1.25; font-weight: 700; }
+.po-swiss .sw-t span { display: block; font-weight: 400; }
+
+.po-mode { background: #fff; color: #000; font-family: var(--f-jost, 'Century Gothic', Arial, sans-serif); font-weight: 500; }
+.po-mode .mo-line { position: absolute; left: 50%; top: 0; width: 1px; height: 38%; background: #000; }
+.po-mode .mo-t { position: absolute; left: 0; right: 0; top: 56%; text-align: center; font-size: 6.4cqw; letter-spacing: .4em; padding-left: .4em; white-space: nowrap; }
+
+.po-bau { background: #EFEBE2; color: #111; font-family: var(--f-jost, 'Century Gothic', Arial, sans-serif); font-weight: 500; }
+.po-bau .b-sq { position: absolute; left: 9cqw; top: 9cqw; width: 44cqw; height: 44cqw; background: #1F4E9C; }
+.po-bau .b-ci { position: absolute; left: 38cqw; top: 25cqw; width: 50cqw; height: 50cqw; border-radius: 50%; background: #D6402B; }
+.po-bau .b-tr { position: absolute; left: 16cqw; top: 56cqw; width: 42cqw; height: 37cqw; background: #F2B51B; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.po-bau .b-t { position: absolute; left: 7cqw; bottom: 4cqw; font-size: 12px; letter-spacing: .06em; }
+
+.po-70 { background: #F4E9D4; color: #5B3A1E; font-family: var(--f-brico, Arial, sans-serif); font-weight: 800; }
+.po-70 .s7-t { position: absolute; left: 8cqw; top: 9cqw; font-size: 19cqw; line-height: .92; letter-spacing: -.04em; }
+.po-70 .s7-t span { display: block; }
+.po-70 .s7-t span + span { font-size: 25cqw; }
+.po-70 .s7-s { position: absolute; left: 0; right: 0; height: 8cqw; }
+.po-70 .s7-s1 { bottom: 16cqw; background: #5B3A1E; border-radius: 0 8cqw 8cqw 0; right: 4cqw; }
+.po-70 .s7-s2 { bottom: 8cqw; background: #E07A1F; border-radius: 0 8cqw 8cqw 0; right: 4cqw; }
+.po-70 .s7-s3 { bottom: 0; background: #E8B23A; border-radius: 0 8cqw 8cqw 0; right: 4cqw; }
+
+.po-night { background: #0C0B10; color: #FF2E88; font-family: var(--f-archivo, 'Arial Narrow', sans-serif); font-weight: 800; font-stretch: 62%; text-transform: uppercase; }
+.po-night .n-w { position: absolute; left: 14cqw; top: 14cqw; font-size: 37cqw; line-height: .82; white-space: nowrap; }
+.po-night .n-w > span { display: block; }
+.po-night .n-o { color: transparent; -webkit-text-stroke: 1.5px #FF2E88; }
+.po-night .n-o1 { transform: translate(-5cqw, -4cqw); }
+.po-night .n-o2 { transform: translate(5cqw, 5cqw); }
+.po-night .n-l { position: absolute; left: 9cqw; bottom: 5cqw; font-family: var(--font-sans); font-stretch: 100%; font-weight: 500; text-transform: none; font-size: 12px; color: #F2D8E4; letter-spacing: .02em; }
+
+.po-roh { background: #E4E4E4; color: #000; font-family: var(--f-plex, ui-monospace, Menlo, monospace); font-weight: 500; padding: 7cqw; }
+.po-roh .r-box { display: inline-block; padding: 3cqw 4cqw; background: #000; color: #fff; font-size: 11.5cqw; line-height: 1.1; }
+.po-roh .r-l { margin-top: 5cqw; font-size: 13px; line-height: 1.7; color: #0000EE; text-decoration: underline; }
+
+.po-auto { background: #0A0A0A; color: #fff; font-family: var(--f-mona, Arial, sans-serif); font-weight: 300; font-stretch: 125%; text-transform: uppercase; }
+.po-auto .au-red { position: absolute; left: 8cqw; top: 8cqw; width: 12cqw; height: 3px; background: #D5001C; }
+.po-auto .au-t { position: absolute; left: 8cqw; top: 38cqw; font-size: 8.4cqw; letter-spacing: .2em; line-height: 1.25; white-space: nowrap; transform: scaleX(1.22); transform-origin: left top; }
+.po-auto .au-t > span { display: block; }
+.po-auto .au-hr { position: absolute; left: 8cqw; right: 8cqw; top: 66cqw; height: 1px; background: rgb(255 255 255 / .5); }
+.po-auto .au-s { position: absolute; left: 8cqw; right: 6cqw; top: 70cqw; font-family: var(--font-sans); font-stretch: 100%; font-weight: 400; text-transform: none; font-size: 12px; line-height: 1.35; letter-spacing: .02em; color: #D0D0D0; }
+
+.po-nat { background: #B9C4A7; color: #F3EFE3; }
+.po-nat .na-arch { position: absolute; left: 14cqw; right: 14cqw; bottom: 0; top: 14cqw; background: #5E6B3A; border-radius: 50% 50% 0 0; }
+.po-nat .na-t { position: absolute; left: 0; right: 0; top: 40cqw; text-align: center; font-family: var(--f-noto, Georgia, serif); font-style: italic; font-weight: 300; font-size: 15cqw; line-height: 1; }
+.po-nat .na-t span { display: block; }
+.po-nat .na-g { position: absolute; left: 0; right: 0; bottom: 0; height: 9cqw; background: #F3EFE3; }
+
 /* Schriftproben */
+.grp-h { margin: 28px 0 10px; font-size: 14px; line-height: 1.3; font-weight: 600; letter-spacing: .01em; color: var(--ink-2); }
+legend + .grp-h { margin-top: 20px; }
 .fonts { display: grid; grid-template-columns: 1fr; gap: 8px; }
 @media (min-width: 700px) { .fonts { grid-template-columns: 1fr 1fr; } }
 .fcard { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 4px; min-height: 0; padding: 18px 52px 16px 18px; }
@@ -197,19 +272,35 @@ legend + .opts, legend + .tiles, legend + .fonts { margin-top: 24px; }
 .f-sample { display: block; font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
 @media (min-width: 700px) { .f-sample { font-size: 30px; } }
 .f-meta { display: flex; flex-wrap: wrap; gap: 0 10px; font-size: 14px; line-height: 1.4; color: var(--ink-2); margin-top: 6px; }
+.f-char { font-weight: 600; color: var(--ink); }
 .f-real { color: var(--ink-3); }
-.f-note { font-size: 13px; line-height: 1.35; color: var(--ink-3); }
-.f-apple .f-sample { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; font-weight: 600; letter-spacing: -.02em; }
-.f-klar .f-sample { font-family: var(--font-sans); font-weight: 500; }
-.f-bodoni .f-sample { font-family: var(--f-bodoni, Georgia, serif); font-weight: 500; }
-.f-corm .f-sample { font-family: var(--f-corm, Georgia, serif); font-style: italic; font-weight: 500; font-size: 32px; }
-.f-barlow .f-sample { font-family: var(--f-barlow, 'Arial Narrow', sans-serif); font-weight: 700; font-size: 32px; letter-spacing: .01em; }
+.f-note { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.f-helv .f-sample { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 500; }
+.f-georgia .f-sample { font-family: Georgia, serif; }
+.f-verdana .f-sample { font-family: Verdana, sans-serif; font-size: 25px; }
+.f-garamond .f-sample { font-family: var(--f-corm, Georgia, serif); font-style: italic; font-weight: 500; font-size: 32px; }
+.f-didone .f-sample { font-family: var(--f-bodoni, Georgia, serif); font-weight: 500; }
+.f-caslon .f-sample { font-family: var(--f-caslon, Georgia, serif); }
+.f-futura .f-sample { font-family: var(--f-jost, 'Century Gothic', Arial, sans-serif); font-weight: 500; }
+.f-din .f-sample { font-family: var(--f-barlow, 'Arial Narrow', sans-serif); font-weight: 700; font-size: 32px; letter-spacing: .01em; }
+.f-fraktur .f-sample { font-family: var(--f-fraktur, Georgia, serif); font-size: 32px; }
+.f-sf .f-sample { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif; font-weight: 600; letter-spacing: -.02em; }
+.f-ny .f-sample { font-family: ui-serif, "New York", Georgia, serif; font-weight: 500; }
+.f-rounded .f-sample { font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; font-weight: 600; }
+.f-geist .f-sample { font-family: var(--f-geist, Arial, sans-serif); font-weight: 500; }
 .f-mona .f-sample { font-family: var(--f-mona, Arial, sans-serif); font-weight: 700; font-stretch: 125%; font-size: 24px; }
+.f-plexs .f-sample { font-family: var(--f-plexs, Arial, sans-serif); font-weight: 600; }
+.f-fira .f-sample { font-family: var(--f-fira, Arial, sans-serif); font-weight: 600; }
+.f-atk .f-sample { font-family: var(--f-atk, Arial, sans-serif); font-weight: 600; }
+.f-inst .f-sample { font-family: var(--font-sans); font-weight: 500; }
+.f-hank .f-sample { font-family: var(--f-hank, Arial, sans-serif); font-weight: 500; }
+.f-albert .f-sample { font-family: var(--f-albert, Arial, sans-serif); font-weight: 500; }
 .f-brico .f-sample { font-family: var(--f-brico, Arial, sans-serif); font-weight: 800; }
+.f-famj .f-sample { font-family: var(--f-famj, Arial, sans-serif); font-weight: 600; }
+.f-comm .f-sample { font-family: var(--f-comm, Arial, sans-serif); font-weight: 600; }
+.f-noto .f-sample { font-family: var(--f-noto, Georgia, serif); font-weight: 300; }
 .f-piaz .f-sample { font-family: var(--f-piaz, Georgia, serif); font-weight: 500; }
 .f-plex .f-sample { font-family: var(--f-plex, ui-monospace, monospace); font-weight: 500; font-size: 24px; }
-.f-caslon .f-sample { font-family: var(--f-caslon, Georgia, serif); }
-.f-fraktur .f-sample { font-family: var(--f-fraktur, Georgia, serif); font-size: 32px; }
 
 /* Anderes */
 .opts-2 > .cond, .opts > .cond { grid-column: 1 / -1; }
