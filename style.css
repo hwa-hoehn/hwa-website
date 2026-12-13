@@ -415,6 +415,14 @@ a { color: inherit; }
   .price-rows .price-soft { font-size: 16px; }
 }
 
+.work-links { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0; }
+.text-link-quiet { color: var(--text-secondary); font-weight: 400; }
+.offer-links { margin-top: 48px; display: grid; gap: 20px; max-width: 36em; }
+.offer-links p { margin: 0; color: var(--text-secondary); }
+.offer-links strong { color: var(--text-primary); font-weight: 600; }
+.offer-links .text-link { padding: 4px 0; }
+.kontakt-sub a { color: var(--text-on-dark); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
 /* ===== Über mich ===== */
 .about {
   display: grid;

@@ -11,7 +11,7 @@
 <meta property="og:description" content="Websites und Automatisierung für Betriebe in der Region Bayreuth. Ihr Ansprechpartner: Veit Höhn.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hwa-hoehn.de/hallo/">
-<meta property="og:image" content="https://hwa-hoehn.de/assets/og-image-2.jpg">
+<meta property="og:image" content="https://hwa-hoehn.de/assets/og-image-3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="de_DE">
@@ -35,9 +35,8 @@
   .hallo-actions .btn { text-align: center; }
   .hallo-section { max-width: 760px; margin: 0 auto; padding: 88px 20px 0; }
   .hallo-section h2 { font-family: var(--font-display); font-size: clamp(32px, 6vw, 48px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 40px; }
-  .hallo-item { border-top: 1px solid var(--border-light); padding: 0 0 36px; }
-  .hallo-item::before { content: ''; display: block; width: 40px; height: 2px; background: var(--signal); margin: -1.5px 0 24px; }
-  .hallo-item h3 { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .hallo-item { border-top: 1px solid var(--line); padding: 24px 0 36px; }
+    .hallo-item h3 { font-family: var(--font-display); font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
   .hallo-item p { font-size: 17px; color: var(--text-secondary); margin: 0; }
   .hallo-item .hallo-price { font-size: 15px; font-weight: 500; color: var(--text-primary); margin-top: 12px; }
   .hallo-work { display: grid; gap: 40px; }
@@ -46,7 +45,13 @@
   .hallo-work h3 { font-family: var(--font-display); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 18px 0 4px; }
   .hallo-work p { font-size: 15px; color: var(--text-muted); margin: 0; }
   .hallo-more { max-width: 760px; margin: 0 auto; padding: 72px 20px 96px; }
-  .hallo-more a { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+  .hallo-quiz { margin: 20px 0 0; font-size: 15px; color: var(--text-on-dark-secondary); }
+.hallo-quiz a { color: var(--text-on-dark); }
+.hallo-feature { display: block; text-decoration: none; color: inherit; margin-bottom: 40px; }
+.hallo-feature img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 12px; border: 1px solid var(--line); }
+.hallo-feature h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 18px 0 4px; }
+.hallo-feature p { font-size: 15px; color: var(--text-muted); margin: 0; }
+.hallo-more a { font-size: 18px; font-weight: 500; color: var(--text-primary); }
   @media (min-width: 700px) { .hallo-work { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .hallo-hero { padding: 56px 32px 88px; } .hallo-section, .hallo-more { padding-left: 32px; padding-right: 32px; } }
 </style>
 </head>
@@ -70,15 +75,16 @@
         <a href="https://wa.me/491706940908" class="btn btn-ghost" target="_blank" rel="noopener">Per WhatsApp schreiben</a>
         <a href="../?quelle=flyer#kontakt" class="btn btn-ghost">Anfrage über das Formular</a>
       </div>
+    <p class="hallo-quiz">Lieber erst in Ruhe überlegen? <a href="../anfrage/">Zum Fragebogen</a></p>
     </div>
   </section>
 
   <section class="hallo-section">
-    <h2>Was ich mache.</h2>
+    <h2>Leistungen</h2>
     <article class="hallo-item">
       <h3>Ihre Website</h3>
       <p>Individuelles Design statt Baukasten-Vorlage, mit schnellen Ladezeiten und optimiert für Smartphones. Nach Abschluss erhalten Sie alle Nutzungsrechte und Zugänge, ohne laufenden Vertrag.</p>
-      <p class="hallo-price">ab 380 €, festes Angebot vorab</p>
+      <p class="hallo-price">Festpreis ab 380 €, schriftlich vor Projektbeginn</p>
     </article>
     <article class="hallo-item">
       <h3>Automatisierung</h3>
@@ -87,12 +93,20 @@
     </article>
     <article class="hallo-item">
       <h3>Persönlich vor Ort</h3>
-      <p>Gern komme ich persönlich bei Ihnen vorbei. Sie haben einen festen Ansprechpartner von der ersten Idee bis zum fertigen Ergebnis.</p>
+      <p>Gern komme ich persönlich bei Ihnen vorbei. Vor dem Angebot sehen Sie einen kostenlosen Entwurf Ihrer Startseite, und Sie haben einen festen Ansprechpartner bis zum fertigen Ergebnis.</p>
     </article>
   </section>
 
   <section class="hallo-section">
-    <h2>So kann das aussehen.</h2>
+    <h2>Arbeiten</h2>
+    <a class="hallo-feature" href="../arbeiten/rotary/">
+      <picture>
+        <source srcset="../assets/portfolio/portfolio-rotary-720.webp" type="image/webp">
+        <img src="../assets/portfolio/portfolio-rotary.jpg" alt="Website des Rotary Club Kulmbach zur Adventskalender-Verlosung" width="1440" height="900" loading="lazy">
+      </picture>
+      <h3>Rotary Club Kulmbach</h3>
+      <p>Website zur Adventskalender-Verlosung, online seit Oktober 2026</p>
+    </a>
     <div class="hallo-work">
       <a href="../beispiele/schreinerei/">
         <picture>

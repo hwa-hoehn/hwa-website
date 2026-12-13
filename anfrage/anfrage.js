@@ -497,4 +497,5 @@
   }
   go('start');
   initial = false;
+  if (new URLSearchParams(location.search).has('check')) $('zum-check').click();
 })();
