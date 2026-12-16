@@ -23,7 +23,7 @@
 
 <link rel="preload" href="assets/fonts/instrument-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');</script>
-<link rel="stylesheet" href="style.css?v=2026121601">
+<link rel="stylesheet" href="style.css?v=2026121602">
 <link rel="icon" href="assets/hwa-favicon/favicon.ico" sizes="any">
 <link rel="icon" href="assets/hwa-favicon/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/hwa-favicon/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -129,7 +129,7 @@
 </section>
 
 <!-- ARBEITEN -->
-<section class="section" id="arbeiten">
+<section class="section section-work" id="arbeiten">
   <span id="portfolio" class="anchor"></span>
   <div class="section-inner">
     <h2 class="section-title">Arbeiten</h2>
@@ -167,7 +167,7 @@
     <div class="work-examples">
       <h3>Beispiele</h3>
       <p class="small">Erfundene Betriebe, Bilder zum Teil KI-generiert.</p>
-      <ul class="example-list">
+      <ul class="example-list" id="exampleTrack" aria-label="Beispiele zum Wischen" tabindex="0">
       <li>
         <a class="example" href="beispiele/schreinerei/">
           <picture class="example-shot">
@@ -208,6 +208,13 @@
         </a>
       </li>
       </ul>
+      <div class="example-nav" id="exampleNav" hidden>
+        <p class="example-count" aria-live="polite"><span id="exampleNow">1</span> / 3</p>
+        <div class="example-buttons">
+          <button type="button" class="example-btn" id="examplePrev" aria-label="Vorheriges Beispiel"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="example-btn" id="exampleNext" aria-label="Nächstes Beispiel"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -419,6 +426,6 @@
 <button type="button" id="backToTop" class="back-to-top" aria-label="Nach oben scrollen">
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 14V4M4 8L9 3L14 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
-<script src="script.js?v=2026121601"></script>
+<script src="script.js?v=2026121602"></script>
 </body>
 </html>

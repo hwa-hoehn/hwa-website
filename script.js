@@ -132,3 +132,62 @@ if (form) {
   new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; update(); }).observe(hero);
   new IntersectionObserver(([entry]) => { kontaktVisible = entry.isIntersecting; update(); }, { rootMargin: '0px 0px -30% 0px' }).observe(kontakt);
 })();
+
+// ===== Beispiele: Wischen, Nachbarn kleiner =====
+(function exampleSlider() {
+  const track = document.getElementById('exampleTrack');
+  if (!track) return;
+  const slides = [...track.children];
+  const nav = document.getElementById('exampleNav');
+  const now = document.getElementById('exampleNow');
+  const prev = document.getElementById('examplePrev');
+  const next = document.getElementById('exampleNext');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let active = 0, ticking = false;
+
+  function update() {
+    ticking = false;
+    const box = track.getBoundingClientRect();
+    const mid = box.left + box.width / 2;
+    let best = 0, bestD = Infinity;
+    slides.forEach((li, i) => {
+      const r = li.getBoundingClientRect();
+      const d = Math.min(Math.abs(r.left + r.width / 2 - mid) / (r.width + 24), 1);
+      if (d < bestD) { bestD = d; best = i; }
+      const shot = li.querySelector('.example-shot');
+      const meta = li.querySelector('.example-meta');
+      if (still.matches) {
+        shot.style.transform = meta.style.transform = '';
+        shot.style.opacity = meta.style.opacity = '';
+        return;
+      }
+      shot.style.transform = `scale(${1 - 0.1 * d})`;
+      shot.style.opacity = 1 - 0.45 * d;
+      meta.style.transform = `translateY(${12 * d}px)`;
+      meta.style.opacity = Math.max(0, 1 - 1.6 * d);
+    });
+    active = best;
+    now.textContent = active + 1;
+    prev.disabled = active === 0;
+    next.disabled = active === slides.length - 1;
+  }
+
+  function go(i) {
+    const li = slides[Math.max(0, Math.min(slides.length - 1, i))];
+    const r = li.getBoundingClientRect(), box = track.getBoundingClientRect();
+    const left = track.scrollLeft + (r.left + r.width / 2) - (box.left + box.width / 2);
+    track.scrollTo({ left, behavior: still.matches ? 'auto' : 'smooth' });
+  }
+
+  track.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener('resize', () => requestAnimationFrame(update));
+  prev.addEventListener('click', () => go(active - 1));
+  next.addEventListener('click', () => go(active + 1));
+  slides.forEach((li, i) => li.querySelector('a').addEventListener('click', e => {
+    if (i !== active) { e.preventDefault(); go(i); }
+  }));
+  nav.hidden = false;
+  update();
+})();
