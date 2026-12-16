@@ -23,7 +23,7 @@
 
 <link rel="preload" href="assets/fonts/instrument-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');</script>
-<link rel="stylesheet" href="style.css?v=2026121304">
+<link rel="stylesheet" href="style.css?v=2026121601">
 <link rel="icon" href="assets/hwa-favicon/favicon.ico" sizes="any">
 <link rel="icon" href="assets/hwa-favicon/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/hwa-favicon/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -167,32 +167,47 @@
     <div class="work-examples">
       <h3>Beispiele</h3>
       <p class="small">Erfundene Betriebe, Bilder zum Teil KI-generiert.</p>
-      <div class="example-grid">
+      <ul class="example-list">
+      <li>
         <a class="example" href="beispiele/schreinerei/">
-          <picture>
-            <source srcset="assets/portfolio/portfolio-schreinerei-720.webp 720w, assets/portfolio/portfolio-schreinerei.webp 1440w" sizes="(min-width: 1200px) 357px, (min-width: 700px) 30vw, calc(100vw - 40px)" type="image/webp">
-            <img src="assets/portfolio/portfolio-schreinerei.jpg" alt="Website der erfundenen Schreinerei Kühlbrandt, Startseite" width="1440" height="900" loading="lazy">
+          <picture class="example-shot">
+            <source srcset="assets/portfolio/portfolio-schreinerei-720.webp 720w, assets/portfolio/portfolio-schreinerei.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
+            <img src="assets/portfolio/portfolio-schreinerei.jpg" alt="Website der erfundenen Schreinerei Kühlbrandt, Startseite" width="1440" height="900" loading="lazy" decoding="async">
           </picture>
-          <h4>Schreinerei Kühlbrandt</h4>
-          <p>Handwerksbetrieb mit Referenzen und Anfrageformular</p>
+          <span class="example-meta">
+            <span class="example-name">Schreinerei Kühlbrandt</span>
+            <span class="example-text">Handwerksbetrieb mit Referenzen und Anfrageformular.</span>
+            <span class="example-branche">Handwerk</span>
+          </span>
         </a>
+      </li>
+      <li>
         <a class="example" href="beispiele/gasthof/">
-          <picture>
-            <source srcset="assets/portfolio/portfolio-gasthof-720.webp 720w, assets/portfolio/portfolio-gasthof.webp 1440w" sizes="(min-width: 1200px) 357px, (min-width: 700px) 30vw, calc(100vw - 40px)" type="image/webp">
-            <img src="assets/portfolio/portfolio-gasthof.jpg" alt="Website des erfundenen Gasthofs Grünlinger, Startseite" width="1440" height="900" loading="lazy">
+          <picture class="example-shot">
+            <source srcset="assets/portfolio/portfolio-gasthof-720.webp 720w, assets/portfolio/portfolio-gasthof.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
+            <img src="assets/portfolio/portfolio-gasthof.jpg" alt="Website des erfundenen Gasthofs Grünlinger, Startseite" width="1440" height="900" loading="lazy" decoding="async">
           </picture>
-          <h4>Gasthof Grünlinger</h4>
-          <p>Wirtshaus mit Tageskarte und Tischreservierung</p>
+          <span class="example-meta">
+            <span class="example-name">Gasthof Grünlinger</span>
+            <span class="example-text">Wirtshaus mit Tageskarte und Tischreservierung.</span>
+            <span class="example-branche">Gastronomie</span>
+          </span>
         </a>
+      </li>
+      <li>
         <a class="example" href="beispiele/friseur/">
-          <picture>
-            <source srcset="assets/portfolio/portfolio-friseur-720.webp 720w, assets/portfolio/portfolio-friseur.webp 1440w" sizes="(min-width: 1200px) 357px, (min-width: 700px) 30vw, calc(100vw - 40px)" type="image/webp">
-            <img src="assets/portfolio/portfolio-friseur.jpg" alt="Website des erfundenen Friseursalons Marlene Vogt, Startseite" width="1440" height="900" loading="lazy">
+          <picture class="example-shot">
+            <source srcset="assets/portfolio/portfolio-friseur-720.webp 720w, assets/portfolio/portfolio-friseur.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
+            <img src="assets/portfolio/portfolio-friseur.jpg" alt="Website des erfundenen Friseursalons Marlene Vogt, Startseite" width="1440" height="900" loading="lazy" decoding="async">
           </picture>
-          <h4>Marlene Vogt Friseur</h4>
-          <p>Salon mit Preisliste und Terminanfrage</p>
+          <span class="example-meta">
+            <span class="example-name">Marlene Vogt Friseur</span>
+            <span class="example-text">Salon mit Preisliste und Terminanfrage.</span>
+            <span class="example-branche">Friseur</span>
+          </span>
         </a>
-      </div>
+      </li>
+      </ul>
     </div>
   </div>
 </section>
@@ -404,6 +419,6 @@
 <button type="button" id="backToTop" class="back-to-top" aria-label="Nach oben scrollen">
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 14V4M4 8L9 3L14 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
-<script src="script.js?v=2026121304"></script>
+<script src="script.js?v=2026121601"></script>
 </body>
 </html>
