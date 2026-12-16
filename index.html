@@ -23,7 +23,7 @@
 
 <link rel="preload" href="assets/fonts/instrument-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');</script>
-<link rel="stylesheet" href="style.css?v=2026121602">
+<link rel="stylesheet" href="style.css?v=2026121604">
 <link rel="icon" href="assets/hwa-favicon/favicon.ico" sizes="any">
 <link rel="icon" href="assets/hwa-favicon/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/hwa-favicon/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -129,7 +129,7 @@
 </section>
 
 <!-- ARBEITEN -->
-<section class="section section-work" id="arbeiten">
+<section class="section" id="arbeiten">
   <span id="portfolio" class="anchor"></span>
   <div class="section-inner">
     <h2 class="section-title">Arbeiten</h2>
@@ -167,52 +167,38 @@
     <div class="work-examples">
       <h3>Beispiele</h3>
       <p class="small">Erfundene Betriebe, Bilder zum Teil KI-generiert.</p>
-      <ul class="example-list" id="exampleTrack" aria-label="Beispiele zum Wischen" tabindex="0">
-      <li>
-        <a class="example" href="beispiele/schreinerei/">
-          <picture class="example-shot">
-            <source srcset="assets/portfolio/portfolio-schreinerei-720.webp 720w, assets/portfolio/portfolio-schreinerei.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
-            <img src="assets/portfolio/portfolio-schreinerei.jpg" alt="Website der erfundenen Schreinerei Kühlbrandt, Startseite" width="1440" height="900" loading="lazy" decoding="async">
+      <div class="showcase">
+        <div class="showcase-stage" id="showcaseStage" tabindex="0" aria-label="Beispiele, zum Wechseln wischen">
+        <a class="showcase-slide" href="beispiele/schreinerei/">
+          <picture>
+            <source srcset="assets/portfolio/portfolio-schreinerei-720.webp 720w, assets/portfolio/portfolio-schreinerei.webp 1440w" sizes="(min-width: 1200px) 700px, (min-width: 861px) 60vw, calc(100vw - 40px)" type="image/webp">
+            <img src="assets/portfolio/portfolio-schreinerei.jpg" alt="Website der erfundenen Schreinerei Kühlbrandt, Startseite" width="1440" height="900" loading="lazy" decoding="async" draggable="false">
           </picture>
-          <span class="example-meta">
-            <span class="example-name">Schreinerei Kühlbrandt</span>
-            <span class="example-text">Handwerksbetrieb mit Referenzen und Anfrageformular.</span>
-            <span class="example-branche">Handwerk</span>
-          </span>
         </a>
-      </li>
-      <li>
-        <a class="example" href="beispiele/gasthof/">
-          <picture class="example-shot">
-            <source srcset="assets/portfolio/portfolio-gasthof-720.webp 720w, assets/portfolio/portfolio-gasthof.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
-            <img src="assets/portfolio/portfolio-gasthof.jpg" alt="Website des erfundenen Gasthofs Grünlinger, Startseite" width="1440" height="900" loading="lazy" decoding="async">
+        <a class="showcase-slide" href="beispiele/gasthof/">
+          <picture>
+            <source srcset="assets/portfolio/portfolio-gasthof-720.webp 720w, assets/portfolio/portfolio-gasthof.webp 1440w" sizes="(min-width: 1200px) 700px, (min-width: 861px) 60vw, calc(100vw - 40px)" type="image/webp">
+            <img src="assets/portfolio/portfolio-gasthof.jpg" alt="Website des erfundenen Gasthofs Grünlinger, Startseite" width="1440" height="900" loading="lazy" decoding="async" draggable="false">
           </picture>
-          <span class="example-meta">
-            <span class="example-name">Gasthof Grünlinger</span>
-            <span class="example-text">Wirtshaus mit Tageskarte und Tischreservierung.</span>
-            <span class="example-branche">Gastronomie</span>
-          </span>
         </a>
-      </li>
-      <li>
-        <a class="example" href="beispiele/friseur/">
-          <picture class="example-shot">
-            <source srcset="assets/portfolio/portfolio-friseur-720.webp 720w, assets/portfolio/portfolio-friseur.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
-            <img src="assets/portfolio/portfolio-friseur.jpg" alt="Website des erfundenen Friseursalons Marlene Vogt, Startseite" width="1440" height="900" loading="lazy" decoding="async">
+        <a class="showcase-slide" href="beispiele/friseur/">
+          <picture>
+            <source srcset="assets/portfolio/portfolio-friseur-720.webp 720w, assets/portfolio/portfolio-friseur.webp 1440w" sizes="(min-width: 1200px) 700px, (min-width: 861px) 60vw, calc(100vw - 40px)" type="image/webp">
+            <img src="assets/portfolio/portfolio-friseur.jpg" alt="Website des erfundenen Friseursalons Marlene Vogt, Startseite" width="1440" height="900" loading="lazy" decoding="async" draggable="false">
           </picture>
-          <span class="example-meta">
-            <span class="example-name">Marlene Vogt Friseur</span>
-            <span class="example-text">Salon mit Preisliste und Terminanfrage.</span>
-            <span class="example-branche">Friseur</span>
-          </span>
         </a>
-      </li>
-      </ul>
-      <div class="example-nav" id="exampleNav" hidden>
-        <p class="example-count" aria-live="polite"><span id="exampleNow">1</span> / 3</p>
-        <div class="example-buttons">
-          <button type="button" class="example-btn" id="examplePrev" aria-label="Vorheriges Beispiel"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11 4L6 9l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button type="button" class="example-btn" id="exampleNext" aria-label="Nächstes Beispiel"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M7 4l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="showcase-index">
+          <ul class="showcase-list" id="showcaseList">
+          <li><button type="button" class="showcase-item is-active" aria-pressed="true"><span class="showcase-name">Schreinerei Kühlbrandt</span><span class="showcase-branche">Handwerk</span></button></li>
+          <li><button type="button" class="showcase-item" aria-pressed="false"><span class="showcase-name">Gasthof Grünlinger</span><span class="showcase-branche">Gastronomie</span></button></li>
+          <li><button type="button" class="showcase-item" aria-pressed="false"><span class="showcase-name">Marlene Vogt Friseur</span><span class="showcase-branche">Friseur</span></button></li>
+          </ul>
+          <div class="showcase-captions">
+          <p class="showcase-caption is-active">Handwerksbetrieb mit Referenzen und Anfrageformular. <a class="text-link" href="beispiele/schreinerei/">Seite ansehen</a></p>
+          <p class="showcase-caption">Wirtshaus mit Tageskarte und Tischreservierung. <a class="text-link" href="beispiele/gasthof/">Seite ansehen</a></p>
+          <p class="showcase-caption">Salon mit Preisliste und Terminanfrage. <a class="text-link" href="beispiele/friseur/">Seite ansehen</a></p>
+          </div>
         </div>
       </div>
     </div>
@@ -426,6 +412,6 @@
 <button type="button" id="backToTop" class="back-to-top" aria-label="Nach oben scrollen">
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 14V4M4 8L9 3L14 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
-<script src="script.js?v=2026121602"></script>
+<script src="script.js?v=2026121604"></script>
 </body>
 </html>
