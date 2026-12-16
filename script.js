@@ -133,61 +133,98 @@ if (form) {
   new IntersectionObserver(([entry]) => { kontaktVisible = entry.isIntersecting; update(); }, { rootMargin: '0px 0px -30% 0px' }).observe(kontakt);
 })();
 
-// ===== Beispiele: Wischen, Nachbarn kleiner =====
-(function exampleSlider() {
-  const track = document.getElementById('exampleTrack');
-  if (!track) return;
-  const slides = [...track.children];
-  const nav = document.getElementById('exampleNav');
-  const now = document.getElementById('exampleNow');
-  const prev = document.getElementById('examplePrev');
-  const next = document.getElementById('exampleNext');
+// ===== Beispiele: Namen links, Bild rechts, am Handy wischen =====
+(function showcase() {
+  const stage = document.getElementById('showcaseStage');
+  if (!stage) return;
+  const slides = [...stage.children];
+  const items = [...document.querySelectorAll('.showcase-item')];
+  const caps = [...document.querySelectorAll('.showcase-caption')];
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let active = 0, ticking = false;
+  const ease = t => 1 - Math.pow(1 - t, 4);
+  let active = 0, ticking = false, anim = 0;
 
   function update() {
     ticking = false;
-    const box = track.getBoundingClientRect();
-    const mid = box.left + box.width / 2;
-    let best = 0, bestD = Infinity;
-    slides.forEach((li, i) => {
-      const r = li.getBoundingClientRect();
-      const d = Math.min(Math.abs(r.left + r.width / 2 - mid) / (r.width + 24), 1);
-      if (d < bestD) { bestD = d; best = i; }
-      const shot = li.querySelector('.example-shot');
-      const meta = li.querySelector('.example-meta');
-      if (still.matches) {
-        shot.style.transform = meta.style.transform = '';
-        shot.style.opacity = meta.style.opacity = '';
-        return;
-      }
-      shot.style.transform = `scale(${1 - 0.1 * d})`;
-      shot.style.opacity = 1 - 0.45 * d;
-      meta.style.transform = `translateY(${12 * d}px)`;
-      meta.style.opacity = Math.max(0, 1 - 1.6 * d);
+    const w = stage.clientWidth || 1;
+    const pos = stage.scrollLeft / w;
+    slides.forEach((s, i) => {
+      const img = s.querySelector('img');
+      img.style.transform = still.matches ? '' : `translateX(${(pos - i) * 28}%)`;
     });
-    active = best;
-    now.textContent = active + 1;
-    prev.disabled = active === 0;
-    next.disabled = active === slides.length - 1;
+    const i = Math.max(0, Math.min(slides.length - 1, Math.round(pos)));
+    if (i !== active) mark(i);
+  }
+
+  function mark(i) {
+    active = i;
+    items.forEach((b, n) => {
+      b.classList.toggle('is-active', n === i);
+      b.setAttribute('aria-pressed', n === i ? 'true' : 'false');
+    });
+    caps.forEach((c, n) => c.classList.toggle('is-active', n === i));
   }
 
   function go(i) {
-    const li = slides[Math.max(0, Math.min(slides.length - 1, i))];
-    const r = li.getBoundingClientRect(), box = track.getBoundingClientRect();
-    const left = track.scrollLeft + (r.left + r.width / 2) - (box.left + box.width / 2);
-    track.scrollTo({ left, behavior: still.matches ? 'auto' : 'smooth' });
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    mark(i);
+    cancelAnimationFrame(anim);
+    const to = i * stage.clientWidth;
+    if (still.matches) { stage.scrollLeft = to; return; }
+    const from = stage.scrollLeft, t0 = performance.now();
+    const dur = 700 + Math.abs(to - from) / stage.clientWidth * 200;
+    stage.style.scrollSnapType = 'none';
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur);
+      stage.scrollLeft = from + (to - from) * ease(p);
+      if (p < 1) { anim = requestAnimationFrame(step); return; }
+      anim = 0;
+      stage.style.scrollSnapType = '';
+    };
+    anim = requestAnimationFrame(step);
   }
 
-  track.addEventListener('scroll', () => {
+  function stopAnim() {
+    if (anim) { cancelAnimationFrame(anim); anim = 0; stage.style.scrollSnapType = ''; }
+  }
+
+  let drag = null, moved = false;
+  stage.addEventListener('pointerdown', e => {
+    stopAnim();
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, left: stage.scrollLeft, v: 0, lx: e.clientX, t: e.timeStamp };
+    moved = false;
+  });
+  window.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!moved && Math.abs(dx) < 6) return;
+    if (!moved) { moved = true; stage.style.scrollSnapType = 'none'; stage.classList.add('is-grabbing'); }
+    drag.v = (e.clientX - drag.lx) / Math.max(1, e.timeStamp - drag.t);
+    drag.lx = e.clientX; drag.t = e.timeStamp;
+    stage.scrollLeft = drag.left - dx;
+  });
+  window.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, v = drag.v, start = Math.round(drag.left / stage.clientWidth);
+    drag = null;
+    stage.classList.remove('is-grabbing');
+    if (!moved) return;
+    go(Math.abs(dx) > stage.clientWidth * 0.15 || Math.abs(v) > 0.4 ? start + (dx < 0 ? 1 : -1) : start);
+  });
+  stage.addEventListener('click', e => {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+  }, true);
+  stage.addEventListener('scroll', () => {
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
   }, { passive: true });
-  window.addEventListener('resize', () => requestAnimationFrame(update));
-  prev.addEventListener('click', () => go(active - 1));
-  next.addEventListener('click', () => go(active + 1));
-  slides.forEach((li, i) => li.querySelector('a').addEventListener('click', e => {
-    if (i !== active) { e.preventDefault(); go(i); }
-  }));
-  nav.hidden = false;
+  stage.addEventListener('wheel', stopAnim, { passive: true });
+  stage.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    go(active + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  items.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  window.addEventListener('resize', () => { stage.scrollLeft = active * stage.clientWidth; update(); });
   update();
 })();
