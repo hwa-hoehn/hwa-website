@@ -9,7 +9,7 @@
 
 - **Schreinerei Kühlbrandt**, Lindenreuth im Fichtelgebirge, gegründet 1962
 - Inhaberin: Schreinermeisterin **Johanna Kühlbrandt** (3. Generation)
-- 9 Mitarbeitende, 2 Auszubildende, eigene Werkstatt mit Ausstellungsraum
+- 14 Mitarbeitende, davon 3 in Ausbildung, eigene Werkstatt mit Ausstellungsraum
 - Schwerpunkte: Küchen und Einbaumöbel, Innenausbau und Treppen,
   Tische und Einzelstücke, Aufarbeitung alter Möbel
 - Kundschaft: Bauherren, Architekturbüros, Ferienhaus-Besitzer, Privatkunden
@@ -29,21 +29,27 @@
 6. „Wir suchen ständig Leute. Karriere und Ausbildung müssen sichtbar sein.“
 7. „Keine Cookie-Banner, kein Tracking. Und auf dem Handy muss alles gehen.“
 
-## Umsetzung
+## Umsetzung (Neubau November 2026)
+
+Eine Idee: Aus einem Eichenstamm werden die Fronten der Küche am Hang. Der Satz „Die Fronten stammen aus einem einzigen Eichenstamm“ wird gezeigt, nicht nur behauptet.
 
 | Wunsch | Lösung auf der Seite |
 |---|---|
-| Ruhig, präzise, ehrlich | Tiefes Tannengrün und Nussbaumbraun als tragende Flächen, warmes Cremeweiß, feine Messinglinien als einziger Akzent; viel Weißraum, keine Schatten, keine runden „App-Karten“ |
-| Qualität ohne Abgehobenheit | Klassische Buchschrift Libre Caslon für Überschriften und Zitate, elegante Jost (Futura-Tradition) für Texte und gesperrte Beschriftungen; Maßlinien im Ablauf als handwerkliches Detail |
-| Arbeiten mit Fakten | Referenzen mit „Holzliste“: Holzart, Oberfläche, Bauzeit, Ort |
-| Holz aus der Region | Eigener Abschnitt „Woher unser Holz kommt“ mit Zitat der Inhaberin |
-| Qualifizierte Anfragen | Formular mit Projektart, Zeitraum und optionalem Budgetrahmen |
-| Fachkräfte | Abschnitt „Karriere“ mit offenen Stellen und Ausbildung |
-| Datenschutz, Mobil | Schriften lokal, keine externen Dienste, kein Tracking, Layout zuerst fürs Smartphone gedacht |
+| Ruhig, präzise, ehrlich | Papierton, fast schwarze Schrift, das Holz ist die einzige Farbe; eine Bewegung, der Rest der Seite bleibt still |
+| Qualität ohne Abgehobenheit | Piazzolla, eine kantige Serifenschrift mit Handwerkscharakter, keine Großbuchstaben-Labels |
+| Arbeiten mit Fakten | Holzliste bei jeder Arbeit immer sichtbar, ohne Klick |
+| Holz aus der Region | Ein Maßstab von 0 bis 60 km mit den fünf Hölzern an ihrer Entfernung |
+| Qualifizierte Anfragen | Formular mit Projektart, Zeitraum und optionalem Budgetrahmen, Telefon gleichrangig |
+| Fachkräfte | „Bei uns arbeiten“ mit drei Stellen, Bewerbung im Formular vorausgewählt |
+| Datenschutz, Mobil | Schrift lokal, keine externen Dienste, kein Tracking; eigene Kamerafahrt fürs Hochformat, feste Leiste am Handy |
+
+## Technik
+
+- Statisch, ohne Framework und ohne Bibliotheken. Bildfolge auf einem Canvas, gesteuert über die Scrollposition, natives Scrollen
+- Bei reduzierter Bewegung und Datensparmodus keine Folge, die Seite steht vollständig untereinander; ohne JavaScript ebenso
+- Die Render-Skripte liegen nicht im Repo
 
 ## Lizenzen
 
-- Schriften: Libre Caslon Display, Libre Caslon Text und Jost,
-  SIL Open Font License 1.1 (Lizenztexte im Ordner `fonts/`), lokal eingebunden
-- Bilder: KI-generiert (ChatGPT und Gemini), auf der Seite gekennzeichnet;
-  Nachweis in `img/BILDNACHWEIS.md`
+- Schrift: Piazzolla, SIL Open Font License 1.1 (Lizenztext im Ordner `fonts/`), lokal eingebunden
+- Bilder: siehe `img/BILDNACHWEIS.md`
