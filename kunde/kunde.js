@@ -8,7 +8,8 @@
     var qa = new URLSearchParams(location.search).get('api');
     if (qa) API = qa.replace(/\/+$/, '');
   }
-  var TOKEN = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim();
+  // Kaputter Link (z. B. „#%“) darf das Skript nicht abbrechen: dann bleibt der Token leer und die Fehlerseite erscheint
+  var TOKEN = (function () { try { return decodeURIComponent((location.hash || '').replace(/^#/, '')).trim(); } catch (e) { return ''; } })();
 
   var CONTACT = { tel: '+491706940908', telShow: '0170 6940908', wa: 'https://wa.me/491706940908', mail: 'kontakt@hwa-hoehn.de' };
   var DEBOUNCE = 1200;
