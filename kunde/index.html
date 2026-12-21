@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src https://hwa-kunden.veit-hoehn.workers.dev http://localhost:8787 http://127.0.0.1:8787; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#101012">
+<title>Ihr Fragebogen | HWA</title>
+<link rel="preload" href="/assets/fonts/instrument-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kunde/kunde.css?v=2026122101">
+<link rel="icon" href="/assets/hwa-favicon/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/hwa-favicon/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/hwa-favicon/apple-touch-icon.png">
+</head>
+<body>
+<header class="k-head">
+  <div class="k-head-inner">
+    <a href="/" class="k-logo" aria-label="HWA, Startseite">HWA</a>
+    <span class="k-head-note">Höhn Web &amp; Automatisierung</span>
+  </div>
+</header>
+
+<div id="bar" class="k-bar" hidden>
+  <div class="k-bar-inner">
+    <div class="k-bar-text">
+      <p id="count" class="k-count"></p>
+      <p id="status" class="k-status" role="status" aria-live="polite"></p>
+    </div>
+    <button type="button" id="navbtn" class="k-navbtn" aria-expanded="false" aria-controls="navpanel" hidden>Abschnitte</button>
+  </div>
+  <div class="k-prog" aria-hidden="true"><div id="progfill" class="k-prog-fill"></div></div>
+  <nav id="navpanel" class="k-navpanel" aria-label="Abschnitte" hidden></nav>
+</div>
+
+<main id="app" class="k-main" tabindex="-1">
+  <noscript><p class="k-lead">Diese Seite braucht JavaScript, damit Ihre Antworten gespeichert werden können. Bitte JavaScript im Browser einschalten.</p></noscript>
+  <p id="loading" class="k-lead">Wird geladen …</p>
+</main>
+
+<footer class="k-foot">
+  <p id="foot-note" class="k-foot-note"></p>
+  <p class="k-foot-links"><a href="/datenschutz.html">Datenschutz</a> <a href="/impressum.html">Impressum</a></p>
+</footer>
+
+<dialog id="dlg" class="k-dlg" aria-labelledby="dlg-title">
+  <h2 id="dlg-title" class="k-dlg-title"></h2>
+  <p id="dlg-text" class="k-dlg-text"></p>
+  <p id="dlg-error" class="k-dlg-error" role="alert" hidden></p>
+  <div class="k-dlg-actions">
+    <button type="button" id="dlg-ok" class="k-btn k-btn-fill"></button>
+    <button type="button" id="dlg-cancel" class="k-btn"></button>
+  </div>
+</dialog>
+
+<script src="/kunde/kunde.js?v=2026122101"></script>
+</body>
+</html>
