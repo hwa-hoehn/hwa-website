@@ -29,12 +29,15 @@
     tone: 'Sie',
     drafts: [],
     notes: [],
-    favorite: null
+    favorite: null,
+    parts: [],          // Teile des offenen Bogens
+    part: -1            // -1 Start, parts.length Abschluss
   };
   var view = { cleanup: [] };
   var save = { timer: null, inflight: false, again: false, fails: 0, retry: null, lastOk: null, mode: 'idle' };
   var storeKey = null;
   var mem = {};
+  var navBuilder = null;
 
   /* ---------- kleine Helfer ---------- */
   function el(tag, opts, kids) {
@@ -211,7 +214,6 @@
     var form = state.cur;
     if (!form) return;
     var c = counts(form);
-    countEl.textContent = c.done + ' von ' + c.total + ' beantwortet';
     progFill.style.transform = 'scaleX(' + (c.total ? c.done / c.total : 0) + ')';
   }
 
@@ -334,14 +336,13 @@
   }
 
   /* ---------- Bogen aufbauen ---------- */
-  function renderItems(form, ro) {
+  function renderItems(form, ro, items, flat) {
     var wrap = el('div', { cls: 'k-form' });
-    var sections = [];
-    form.definition.items.forEach(function (it) {
+    (items || form.definition.items).forEach(function (it) {
       var node = null;
       if (it.type === 'section') {
-        node = el('h2', { cls: 'k-sec', text: it.title, attrs: { id: 's-' + it.id, tabindex: '-1' } });
-        sections.push({ id: it.id, title: it.title });
+        if (flat) return;
+        node = el('h2', { cls: 'k-sec', text: String(it.title || '').replace(/^\s*\d+[.)]\s*/, ''), attrs: { id: 's-' + it.id, tabindex: '-1' } });
       } else if (it.type === 'hint') {
         node = el('p', { cls: 'k-hint k-hint-solo', text: it.text });
       } else if (it.type === 'label') {
@@ -355,7 +356,7 @@
       }
       if (node) wrap.appendChild(node);
     });
-    return { node: wrap, sections: sections };
+    return wrap;
   }
 
   function readOnlyItem(it, form) {
@@ -383,25 +384,9 @@
     return q;
   }
 
-  function setNav(sections) {
-    clear(navPanel);
-    if (sections.length < 2) { navBtn.hidden = true; navPanel.hidden = true; return; }
-    var ul = el('ul');
-    sections.forEach(function (s) {
-      var a = el('a', { text: s.title, attrs: { href: '#s-' + s.id } });
-      a.addEventListener('click', function (e) {
-        e.preventDefault();
-        toggleNav(false);
-        var h = $('s-' + s.id);
-        if (h) { h.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); h.focus({ preventScroll: true }); }
-      });
-      ul.appendChild(el('li', null, [a]));
-    });
-    navPanel.appendChild(ul);
-    navBtn.hidden = false;
-  }
   function toggleNav(open) {
     if (open === undefined) open = navPanel.hidden;
+    if (open && navBuilder) navBuilder();
     navPanel.hidden = !open;
     navBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
@@ -417,6 +402,8 @@
     clearTimeout(save.timer);
     state.fields = {};
     clear(app);
+    navBuilder = null;
+    document.body.classList.remove('k-wide');
     toggleNav(false);
     navBtn.hidden = true;
     bar.hidden = true;
@@ -476,6 +463,35 @@
     return /^(Herr|Frau) \S/.test(name) ? 'Guten Tag ' + name : 'Guten Tag';
   }
 
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  // Zeile der Übersicht: Titel, Status, optional Fortschrittslinie, rechts ein Wort
+  function listRow(titleText, meta, word, frac, onClick) {
+    var main = el('span', { cls: 'k-row-main' }, [el('span', { cls: 'k-row-title', text: titleText }), el('span', { cls: 'k-row-meta', text: meta })]);
+    if (frac != null) {
+      var fill = el('span', { cls: 'k-rprog-fill' });
+      fill.style.transform = 'scaleX(' + frac + ')';
+      main.appendChild(el('span', { cls: 'k-rprog', attrs: { 'aria-hidden': 'true' } }, [fill]));
+    }
+    var b = el('button', { cls: 'k-row', attrs: { type: 'button' } }, [main, el('span', { cls: 'k-row-act', text: word })]);
+    b.addEventListener('click', onClick);
+    return el('li', null, [b]);
+  }
+
+  function personBlock() {
+    var pic = el('picture', null, [
+      el('source', { attrs: { srcset: '/assets/portrait-88.webp', type: 'image/webp' } }),
+      el('img', { attrs: { src: '/assets/portrait-88.jpg', alt: '', width: 44, height: 44 } })
+    ]);
+    return el('div', { cls: 'k-person' }, [pic, el('div', { cls: 'k-person-text' }, [
+      el('p', { text: 'Veit Höhn, ' + (du() ? 'dein' : 'Ihr') + ' Ansprechpartner' }),
+      el('div', { cls: 'k-person-links' }, [
+        el('a', { text: 'Anrufen', attrs: { href: 'tel:' + CONTACT.tel } }),
+        el('a', { text: 'WhatsApp', attrs: { href: CONTACT.wa } })
+      ])
+    ])]);
+  }
+
   function showPortal() {
     var forms = state.forms, drafts = state.drafts;
     if (forms.length === 1 && !drafts.length) return showForm(forms[0]);
@@ -484,27 +500,33 @@
     state.cur = null;
     app.appendChild(title(greeting()));
     app.appendChild(el('p', { cls: 'k-lead', text: forms.length && drafts.length
-      ? (du() ? 'Hier findest du deine Fragebögen und die Entwürfe. Such dir etwas aus, deine Eingaben werden automatisch gespeichert.' : 'Hier finden Sie Ihre Fragebögen und die Entwürfe. Wählen Sie etwas aus, Ihre Eingaben werden automatisch gespeichert.')
+      ? (du() ? 'Hier findest du deine Fragebögen und Entwürfe. Deine Eingaben werden automatisch gespeichert.' : 'Hier finden Sie Ihre Fragebögen und Entwürfe. Ihre Eingaben werden automatisch gespeichert.')
       : forms.length
-      ? (du() ? 'Hier findest du deine Fragebögen. Such dir einen aus, alles wird beim Ausfüllen automatisch gespeichert.' : 'Hier finden Sie Ihre Fragebögen. Wählen Sie einen aus, alles wird beim Ausfüllen automatisch gespeichert.')
+      ? (du() ? 'Hier findest du deine Fragebögen. Alles wird beim Ausfüllen automatisch gespeichert.' : 'Hier finden Sie Ihre Fragebögen. Alles wird beim Ausfüllen automatisch gespeichert.')
       : drafts.length ? (du() ? 'Hier findest du die Entwürfe. Schau sie dir an und sag mir, was dir gefällt und was nicht.' : 'Hier finden Sie die Entwürfe. Schauen Sie sie sich an und sagen Sie mir, was Ihnen gefällt und was nicht.')
       : (du() ? 'Im Moment ist noch nichts für dich vorbereitet.' : 'Im Moment ist noch nichts für Sie vorbereitet.') }));
-    var ul = el('ul', { cls: 'k-list' });
-    forms.forEach(function (f) {
-      var c = counts(f);
-      var meta = f.status === 'abgeschickt' ? 'Abgeschickt' + (f.submittedAt ? ' am ' + dmy(f.submittedAt) : '') : (c.done + ' von ' + c.total + ' beantwortet');
-      var b = el('button', { cls: 'k-card', attrs: { type: 'button' } }, [el('span', { cls: 'k-card-title', text: f.title }), el('span', { cls: 'k-card-meta', text: meta })]);
-      b.addEventListener('click', function () { showForm(f); });
-      ul.appendChild(el('li', null, [b]));
-    });
-    drafts.forEach(function (d) {
-      var c = draftNotes(d).length;
-      var meta = 'Entwurf ansehen und anmerken' + (c ? ' \u00B7 ' + c + (c === 1 ? ' Anmerkung' : ' Anmerkungen') : '') + (state.favorite === d.id ? ' \u00B7 Favorit' : '');
-      var b = el('button', { cls: 'k-card', attrs: { type: 'button' } }, [el('span', { cls: 'k-card-title', text: d.title }), el('span', { cls: 'k-card-meta', text: meta })]);
-      b.addEventListener('click', function () { showDraft(d); });
-      ul.appendChild(el('li', null, [b]));
-    });
-    app.appendChild(ul);
+    app.appendChild(personBlock());
+    var both = forms.length && drafts.length;
+    if (forms.length) {
+      if (both) app.appendChild(el('h2', { cls: 'k-group', text: forms.length === 1 ? 'Fragebogen' : 'Fragebögen' }));
+      var ul = el('ul', { cls: 'k-rows' });
+      forms.forEach(function (f) {
+        var c = counts(f), sent = f.status === 'abgeschickt';
+        var meta = sent ? 'Abgeschickt' + (f.submittedAt ? ' am ' + dmy(f.submittedAt) : '') : (c.done + ' von ' + c.total + ' beantwortet');
+        ul.appendChild(listRow(f.title, meta, sent ? 'Ansehen' : (c.done ? 'Weiter' : 'Öffnen'), sent ? null : (c.total ? c.done / c.total : 0), function () { showForm(f); }));
+      });
+      app.appendChild(ul);
+    }
+    if (drafts.length) {
+      if (both) app.appendChild(el('h2', { cls: 'k-group', text: drafts.length === 1 ? 'Entwurf' : 'Entwürfe' }));
+      var dl = el('ul', { cls: 'k-rows' });
+      drafts.forEach(function (d) {
+        var c = draftNotes(d).length;
+        var meta = (c ? plural(c, 'Anmerkung', 'Anmerkungen') : 'Noch keine Anmerkungen') + (state.favorite === d.id ? '. ' + (du() ? 'Dein' : 'Ihr') + ' Favorit.' : '');
+        dl.appendChild(listRow(d.title, meta, 'Öffnen', null, function () { showDraft(d); }));
+      });
+      app.appendChild(dl);
+    }
     setFoot();
     focusTop();
   }
@@ -514,55 +536,178 @@
     footNote.textContent = e ? (du() ? 'Dein Link gilt bis ' : 'Ihr Link gilt bis ') + e + '.' : '';
   }
 
+  function backLink(fn) {
+    var back = el('button', { cls: 'k-link k-back', text: 'Zurück zur Übersicht', attrs: { type: 'button' } });
+    back.addEventListener('click', fn);
+    return back;
+  }
+
+  /* ---------- Fragebogen: Teile ---------- */
+  // Teil = section-Item; Items davor bilden einen ersten Teil mit dem Bogentitel
+  function partsOf(form) {
+    var parts = [], p = null;
+    form.definition.items.forEach(function (it) {
+      if (it.type === 'section') {
+        p = { id: it.id, title: String(it.title || '').replace(/^\s*\d+[.)]\s*/, '') || ('Teil ' + (parts.length + 1)), items: [] };
+        parts.push(p);
+        return;
+      }
+      if (!p) { p = { id: '_intro', title: form.title, items: [] }; parts.push(p); }
+      p.items.push(it);
+    });
+    return parts;
+  }
+  function partStat(form, part) {
+    var t = 0, d = 0;
+    part.items.forEach(function (it) {
+      if (!isAnswerable(it)) return;
+      t++;
+      if (answered(it, form.answers[it.id])) d++;
+    });
+    return { total: t, done: d };
+  }
+  function partKey(form) { return storeKey + '-teil-' + form.id; }
+  function recallPart(form) {
+    var id = null;
+    try { id = localStorage.getItem(partKey(form)); } catch (e) { id = mem[partKey(form)] || null; }
+    if (id === '_end') return state.parts.length;
+    for (var i = 0; i < state.parts.length; i++) if (state.parts[i].id === id) return i;
+    return -1;
+  }
+  function rememberPart(form, idx) {
+    var id = idx >= state.parts.length ? '_end' : state.parts[idx].id;
+    try { localStorage.setItem(partKey(form), id); } catch (e) { mem[partKey(form)] = id; }
+  }
+  function forgetPart(form) {
+    try { localStorage.removeItem(partKey(form)); } catch (e) { /* egal */ }
+    delete mem[partKey(form)];
+  }
+  function firstOpenPart(form) {
+    for (var i = 0; i < state.parts.length; i++) {
+      var s = partStat(form, state.parts[i]);
+      if (s.done < s.total) return i;
+    }
+    return state.parts.length;
+  }
+
   function showForm(form) {
     resetView();
     state.cur = form;
-    var ro = form.status === 'abgeschickt';
-    var def = form.definition;
+    if (form.status === 'abgeschickt') return showReadOnly(form);
+    state.parts = partsOf(form);
+    renderStep(form, -1);
+  }
 
-    if (entryCount() > 1) {
-      var back = el('button', { cls: 'k-link k-back', text: du() ? 'Alle Fragebögen' : 'Alle Fragebögen', attrs: { type: 'button' } });
-      back.addEventListener('click', function () { flush(false).then(showPortal); });
-      app.appendChild(back);
-    }
-    app.appendChild(title(ro ? form.title : greeting()));
-    if (ro) {
-      var box = el('div', { cls: 'k-done' }, [
-        el('h2', { text: du() ? 'Danke, abgeschickt' : 'Vielen Dank, abgeschickt' }),
-        def.closing ? el('p', { text: def.closing }) : null,
-        el('p', { text: du()
-          ? 'Der Bogen ist jetzt gesperrt. Wenn du noch etwas ändern möchtest, sag mir einfach kurz Bescheid, ich trage es nach.'
-          : 'Der Bogen ist jetzt gesperrt. Wenn Sie noch etwas ändern möchten, sagen Sie mir einfach kurz Bescheid, ich trage es nach.' })
-      ]);
-      app.appendChild(box);
-    } else if (def.intro && def.intro.length) {
-      var intro = el('div', { cls: 'k-intro' });
-      def.intro.forEach(function (p) { intro.appendChild(el('p', { text: p })); });
-      app.appendChild(intro);
-    }
-    // Hinweis nur, wenn der Bogen keine eigene Einleitung mitbringt (die Standard-Einleitung erklärt das Speichern schon)
-    if (!ro && !(def.intro && def.intro.length)) app.appendChild(el('p', { cls: 'k-note', text: du()
-      ? 'Deine Antworten werden beim Tippen automatisch gespeichert. Du kannst jederzeit aufhören und mit demselben Link später, auch an einem anderen Gerät, weitermachen.'
-      : 'Ihre Antworten werden beim Tippen automatisch gespeichert. Sie können jederzeit aufhören und mit demselben Link später, auch an einem anderen Gerät, weitermachen.' }));
-
-    var built = renderItems(form, ro);
-    app.appendChild(built.node);
-
-    if (!ro) {
-      var btn = el('button', { cls: 'k-btn k-btn-fill', text: 'Bogen abschicken', attrs: { type: 'button' } });
-      btn.addEventListener('click', function () { confirmSubmit(form); });
-      app.appendChild(el('section', { cls: 'k-submit' }, [
-        el('h2', { text: du() ? 'Fertig?' : 'Fertig?' }),
-        el('p', { text: du()
-          ? 'Wenn du alles beantwortet hast, schick den Bogen ab. Danach kannst du ihn nur noch lesen. Wenn sich später etwas ändert, sag mir einfach Bescheid.'
-          : 'Wenn Sie alles beantwortet haben, schicken Sie den Bogen ab. Danach können Sie ihn nur noch lesen. Wenn sich später etwas ändert, sagen Sie mir einfach Bescheid.' }),
-        btn
-      ]));
+  // Wechsel zwischen Start, Teilen und Abschluss: nur #app leeren, Speichern läuft weiter
+  function renderStep(form, idx) {
+    var parts = state.parts, n = parts.length;
+    if (idx > n) idx = n;
+    state.part = idx;
+    clear(app);
+    state.fields = {};
+    toggleNav(false);
+    if (idx < 0) {
+      bar.hidden = true;
+      navBtn.hidden = true;
+      renderStart(form);
+    } else {
       bar.hidden = false;
-      setNav(built.sections);
+      navBtn.hidden = false;
+      countEl.textContent = idx < n ? 'Teil ' + (idx + 1) + ' von ' + n : 'Abschicken';
+      rememberPart(form, idx);
+      navBuilder = function () { buildNav(form); };
+      if (idx < n) renderPart(form, idx); else renderFinish(form);
       updateProgress();
       showSavedOrIdle();
     }
+    setFoot();
+    focusTop();
+  }
+
+  function buildNav(form) {
+    clear(navPanel);
+    var parts = state.parts, ul = el('ul');
+    function item(label, count, i) {
+      var b = el('button', { cls: 'k-nav-row' + (i === state.part ? ' is-cur' : ''), attrs: { type: 'button' } }, [el('span', { text: label }), count ? el('span', { cls: 'k-nav-n', text: count }) : null]);
+      if (i === state.part) b.setAttribute('aria-current', 'step');
+      b.addEventListener('click', function () { renderStep(form, i); });
+      ul.appendChild(el('li', null, [b]));
+    }
+    parts.forEach(function (p, i) { var s = partStat(form, p); item(p.title, s.total ? s.done + '/' + s.total : '', i); });
+    item('Abschicken', '', parts.length);
+    navPanel.appendChild(ul);
+  }
+
+  function renderStart(form) {
+    var def = form.definition, c = counts(form), n = state.parts.length;
+    if (entryCount() > 1) app.appendChild(backLink(function () { flush(false).then(showPortal); }));
+    app.appendChild(title(greeting()));
+    if (def.intro && def.intro.length) {
+      var intro = el('div', { cls: 'k-intro' });
+      def.intro.forEach(function (p) { intro.appendChild(el('p', { text: p })); });
+      app.appendChild(intro);
+    } else {
+      // Standard-Hinweis nur ohne eigene Einleitung
+      app.appendChild(el('p', { cls: 'k-lead', text: du()
+        ? 'Deine Antworten werden beim Tippen automatisch gespeichert. Du kannst jederzeit aufhören und mit demselben Link später, auch an einem anderen Gerät, weitermachen.'
+        : 'Ihre Antworten werden beim Tippen automatisch gespeichert. Sie können jederzeit aufhören und mit demselben Link später, auch an einem anderen Gerät, weitermachen.' }));
+    }
+    app.appendChild(el('p', { cls: 'k-note k-count-line', text: plural(c.total, 'Frage', 'Fragen') + ' in ' + plural(n, 'Teil', 'Teilen') }));
+    var saved = recallPart(form);
+    var resume = saved >= 0 || c.done > 0;
+    var target = saved >= 0 ? saved : (c.done > 0 ? firstOpenPart(form) : 0);
+    var go = el('button', { cls: 'k-btn k-btn-fill', text: resume ? 'Weiter ausfüllen' : 'Los geht\u2019s', attrs: { type: 'button' } });
+    go.addEventListener('click', function () { renderStep(form, target); });
+    app.appendChild(el('div', { cls: 'k-actions k-start-actions' }, [go]));
+  }
+
+  function pager(form, idx, nextText, onNext) {
+    var prev = el('button', { cls: 'k-btn', text: 'Zurück', attrs: { type: 'button' } });
+    prev.addEventListener('click', function () { renderStep(form, idx - 1); });
+    var next = el('button', { cls: 'k-btn k-btn-fill', text: nextText, attrs: { type: 'button' } });
+    next.addEventListener('click', onNext);
+    return el('div', { cls: 'k-pager' }, [prev, next]);
+  }
+
+  function renderPart(form, idx) {
+    var part = state.parts[idx];
+    app.appendChild(title(part.title));
+    app.appendChild(renderItems(form, false, part.items, true));
+    var last = idx === state.parts.length - 1;
+    app.appendChild(pager(form, idx, last ? 'Zum Abschicken' : 'Weiter', function () { renderStep(form, idx + 1); }));
+  }
+
+  function renderFinish(form) {
+    var c = counts(form), parts = state.parts;
+    app.appendChild(title('Fertig?'));
+    app.appendChild(el('p', { cls: 'k-lead', text: c.done + ' von ' + c.total + ' Fragen beantwortet. ' + (du()
+      ? 'Wenn du alles beantwortet hast, schick den Bogen ab. Danach kannst du ihn nur noch lesen. Wenn sich später etwas ändert, sag mir einfach Bescheid.'
+      : 'Wenn Sie alles beantwortet haben, schicken Sie den Bogen ab. Danach können Sie ihn nur noch lesen. Wenn sich später etwas ändert, sagen Sie mir einfach Bescheid.') }));
+    var ul = el('ul', { cls: 'k-rows' });
+    parts.forEach(function (p, i) {
+      var s = partStat(form, p), open = s.total - s.done;
+      if (open > 0) ul.appendChild(listRow(p.title, open + ' offen', 'Öffnen', null, function () { renderStep(form, i); }));
+    });
+    if (ul.children.length) {
+      app.appendChild(el('h2', { cls: 'k-group', text: 'Noch offen' }));
+      app.appendChild(ul);
+    }
+    app.appendChild(pager(form, parts.length, 'Abschicken', function () { confirmSubmit(form); }));
+  }
+
+  // Abgeschickt: eine lange Leseseite
+  function showReadOnly(form) {
+    var def = form.definition;
+    if (entryCount() > 1) app.appendChild(backLink(function () { flush(false).then(showPortal); }));
+    app.appendChild(title(form.title));
+    app.appendChild(el('div', { cls: 'k-done' }, [
+      el('h2', { text: 'Abgeschickt' + (form.submittedAt && dmy(form.submittedAt) ? ' am ' + dmy(form.submittedAt) : '') }),
+      def.closing ? el('p', { text: def.closing }) : null,
+      el('p', { text: du()
+        ? 'Der Bogen ist jetzt gesperrt. Wenn du noch etwas ändern möchtest, sag mir einfach kurz Bescheid, ich trage es nach.'
+        : 'Der Bogen ist jetzt gesperrt. Wenn Sie noch etwas ändern möchten, sagen Sie mir einfach kurz Bescheid, ich trage es nach.' })
+    ]));
+    app.appendChild(renderItems(form, true));
     setFoot();
     focusTop();
   }
@@ -636,6 +781,7 @@
           form.submittedAt = r.data && r.data.submittedAt || new Date().toISOString();
           form.pending = {};
           persistPending(form);
+          forgetPart(form);
           clearTimeout(save.timer); clearTimeout(save.retry);
           showForm(form);
           return true;
@@ -777,7 +923,7 @@
   function whereText(a) {
     if (!a) return '';
     var t = [a.heading, a.snippet].filter(Boolean).map(function (s) { return collapse(s, 80); }).filter(function (s, i, l) { return l.indexOf(s) === i; });
-    return t.join(' \u203A ');
+    return t.join(', ');
   }
 
   function closeDlgNode(d) { try { if (d.open) d.close(); } catch (e) { /* egal */ } if (d.parentNode) d.parentNode.removeChild(d); }
@@ -840,33 +986,28 @@
   function showDraft(d) {
     resetView();
     state.cur = null;
-    var multi = entryCount() > 1;
-    if (multi) {
-      var back = el('button', { cls: 'k-link k-back', text: 'Zur\u00FCck zur \u00DCbersicht', attrs: { type: 'button' } });
-      back.addEventListener('click', showPortal);
-      app.appendChild(back);
-    }
+    document.body.classList.add('k-wide');
+    if (entryCount() > 1) app.appendChild(backLink(showPortal));
     app.appendChild(title(d.title));
-    if (d.note) app.appendChild(el('div', { cls: 'k-done k-draft-note' }, [el('p', { text: d.note })]));
-    var canFrame = draftOk(d);
+    if (d.note) app.appendChild(el('p', { cls: 'k-lead', text: d.note }));
+    var canFrame = draftOk(d), url = webUrl(d);
     app.appendChild(el('p', { cls: 'k-note', text: canFrame
-      ? (du() ? 'Schau dir den Entwurf in Ruhe an. Schalte „Anmerken“ ein und tipp auf die Stelle, die du kommentieren möchtest. Zum Scrollen schaltest du „Anmerken“ wieder aus.'
-        : 'Schauen Sie sich den Entwurf in Ruhe an. Schalten Sie „Anmerken“ ein und tippen Sie auf die Stelle, die Sie kommentieren möchten. Zum Scrollen schalten Sie „Anmerken“ wieder aus.')
+      ? (du() ? 'Tippe auf Anmerken und dann auf die Stelle, die du kommentieren möchtest.' : 'Tippen Sie auf Anmerken und dann auf die Stelle, die Sie kommentieren möchten.')
       : (du() ? 'Diesen Entwurf kannst du hier nicht direkt markieren. Öffne ihn in einem neuen Tab und schreib deine Gedanken danach als allgemeine Anmerkung.'
         : 'Diesen Entwurf können Sie hier nicht direkt markieren. Öffnen Sie ihn in einem neuen Tab und schreiben Sie Ihre Gedanken danach als allgemeine Anmerkung.') }));
+    if (url) app.appendChild(el('a', { cls: 'k-textlink', text: 'In neuem Tab öffnen', attrs: { href: url, target: '_blank', rel: 'noopener noreferrer' } }));
 
     var toolbar = el('div', { cls: 'k-tools' });
+    var toolRow = el('div', { cls: 'k-tools-row' });
+    toolbar.appendChild(toolRow);
     var markBtn = null, ifr = null, overlay = null, layer = null, stage = null;
     var marking = false, markable = canFrame;
     if (canFrame) {
       markBtn = el('button', { cls: 'k-btn k-tool', text: 'Anmerken', attrs: { type: 'button', 'aria-pressed': 'false' } });
-      toolbar.appendChild(markBtn);
+      toolRow.appendChild(markBtn);
     }
-    var url = webUrl(d);
-    if (url) toolbar.appendChild(el('a', { cls: 'k-btn k-tool', text: 'In neuem Tab öffnen', attrs: { href: url, target: '_blank', rel: 'noopener noreferrer' } }));
-    var genBtn = el('button', { cls: 'k-btn k-tool', text: 'Allgemeine Anmerkung', attrs: { type: 'button' } });
-    toolbar.appendChild(genBtn);
-    app.appendChild(toolbar);
+    var genBtn = el('button', { cls: 'k-btn k-tool', text: 'Kommentar', attrs: { type: 'button' } });
+    toolRow.appendChild(genBtn);
 
     var favBox = null;
     if (state.drafts.length >= 2) {
@@ -874,7 +1015,7 @@
       var favMsg = el('p', { cls: 'k-note k-fav-msg', attrs: { role: 'status' } });
       var syncFav = function () {
         var isFav = state.favorite === d.id;
-        favBtn.textContent = isFav ? '\u2605 Das ist mein Favorit' : 'Das ist mein Favorit';
+        favBtn.textContent = isFav ? '\u2605 Favorit' : 'Favorit';
         favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
         var cur = state.drafts.filter(function (x) { return x.id === state.favorite; })[0];
         favMsg.textContent = cur ? (isFav ? (du() ? 'Du hast diesen Entwurf als Favorit gewählt.' : 'Sie haben diesen Entwurf als Favorit gewählt.') : (du() ? 'Dein Favorit ist bisher: ' : 'Ihr Favorit ist bisher: ') + cur.title) : '';
@@ -889,12 +1030,24 @@
           favMsg.textContent = netErr(r);
         }, function () { favBtn.disabled = false; favMsg.textContent = 'Keine Verbindung. Bitte noch einmal versuchen.'; });
       });
-      toolbar.appendChild(favBtn);
+      toolRow.appendChild(favBtn);
       favBox = favMsg;
       syncFav();
     }
-    var hintEl2 = el('p', { cls: 'k-note k-mark-hint', attrs: { role: 'status' } });
+    var hintEl2 = el('p', { cls: 'k-mark-hint', attrs: { role: 'status' } });
     hintEl2.hidden = true;
+    toolbar.appendChild(hintEl2);
+    var box = el('div', { cls: 'k-draftbox' });
+    box.appendChild(toolbar);
+    app.appendChild(box);
+    var warnEl = el('p', { cls: 'k-note k-warn', attrs: { role: 'status' } });
+    warnEl.hidden = true;
+    box.appendChild(warnEl);
+
+    // Leistenhöhe für die Rahmenhöhe (CSS-Variable)
+    function syncToolsH() { app.style.setProperty('--tools-h', toolbar.offsetHeight + 'px'); }
+    window.addEventListener('resize', syncToolsH);
+    view.cleanup.push(function () { window.removeEventListener('resize', syncToolsH); app.style.removeProperty('--tools-h'); });
 
     var poll = null;
     if (canFrame) {
@@ -903,10 +1056,10 @@
       overlay = el('div', { cls: 'k-overlay' }); overlay.hidden = true;
       layer = el('div', { cls: 'k-marks' });
       stage.appendChild(ifr); stage.appendChild(overlay); stage.appendChild(layer);
-      app.appendChild(stage);
+      box.appendChild(stage);
     }
     if (favBox) app.appendChild(favBox);
-    if (stage) app.insertBefore(hintEl2, stage); else app.appendChild(hintEl2);
+    syncToolsH();
 
     var listWrap = el('section', { cls: 'k-notes' });
     app.appendChild(listWrap);
@@ -988,7 +1141,7 @@
     function drawList() {
       clear(listWrap);
       var notes = draftNotes(d);
-      listWrap.appendChild(el('h2', { cls: 'k-notes-h', text: 'Anmerkungen zu diesem Entwurf (' + notes.length + ')' }));
+      listWrap.appendChild(el('h2', { cls: 'k-notes-h', text: 'Anmerkungen (' + notes.length + ')' }));
       if (!notes.length) {
         listWrap.appendChild(el('p', { cls: 'k-note', text: du() ? 'Noch keine Anmerkungen. Alles, was du hier schreibst, sehe ich später gesammelt.' : 'Noch keine Anmerkungen. Alles, was Sie hier schreiben, sehe ich später gesammelt.' }));
         return;
@@ -1024,7 +1177,7 @@
         ul.appendChild(el('li', { cls: 'k-nitem', attrs: { id: 'note-' + n.id } }, [
           numNode,
           el('div', { cls: 'k-nbody' }, [
-            el('p', { cls: 'k-nkind' }, [el('span', { text: k.sym + ' ', attrs: { 'aria-hidden': 'true' } }), el('span', { text: k.label }), n.done ? el('span', { cls: 'k-ndone', text: ' \u00B7 erledigt' }) : null]),
+            el('p', { cls: 'k-nkind' }, [el('span', { text: k.sym + ' ', attrs: { 'aria-hidden': 'true' } }), el('span', { text: k.label }), n.done ? el('span', { cls: 'k-ndone', text: ' Erledigt' }) : null]),
             el('p', { cls: 'k-ntext', text: n.text }),
             w ? el('p', { cls: 'k-nwhere', text: 'Bei: ' + w }) : null,
             el('div', { cls: 'k-nact' }, [edit, del])
@@ -1047,18 +1200,20 @@
       markBtn.setAttribute('aria-pressed', marking ? 'true' : 'false');
       markBtn.classList.toggle('is-on', marking);
       overlay.hidden = !marking;
-      hintEl2.hidden = !marking && markable;
+      hintEl2.hidden = !marking;
       if (marking) {
-        hintEl2.textContent = du() ? 'Tipp jetzt auf die Stelle im Entwurf.' : 'Tippen Sie jetzt auf die Stelle im Entwurf.';
-        // Hinweis und Rahmen ins Bild holen, damit man sieht, wo getippt wird
-        try { hintEl2.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* egal */ }
-      }
+        warnEl.hidden = true;
+        hintEl2.textContent = 'Jetzt auf die Stelle tippen.';
+        syncToolsH();
+        // Leiste klebt oben, Rahmen darunter voll im Bild
+        try { window.scrollTo({ top: Math.max(0, stage.getBoundingClientRect().top + (window.pageYOffset || 0) - toolbar.offsetHeight), behavior: reduceMotion() ? 'auto' : 'smooth' }); } catch (e) { /* egal */ }
+      } else syncToolsH();
     }
     function unmarkable() {
       markable = false; setMarking(false);
       if (markBtn) { markBtn.disabled = true; }
-      hintEl2.hidden = false;
-      hintEl2.textContent = du() ? 'In diesem Entwurf kann ich keine Stelle markieren. Du kannst ihn in einem neuen Tab öffnen und eine allgemeine Anmerkung schreiben.' : 'In diesem Entwurf kann keine Stelle markiert werden. Sie können ihn in einem neuen Tab öffnen und eine allgemeine Anmerkung schreiben.';
+      warnEl.hidden = false;
+      warnEl.textContent = du() ? 'In diesem Entwurf kann ich keine Stelle markieren. Du kannst ihn in einem neuen Tab öffnen und eine allgemeine Anmerkung schreiben.' : 'In diesem Entwurf kann keine Stelle markiert werden. Sie können ihn in einem neuen Tab öffnen und eine allgemeine Anmerkung schreiben.';
     }
     if (markBtn) {
       markBtn.addEventListener('click', function () { setMarking(!marking); });
