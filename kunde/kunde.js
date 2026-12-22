@@ -26,8 +26,12 @@
     forms: [],
     cur: null,          // aktueller Bogen
     fields: {},         // fieldId -> {item, update(value)}
-    tone: 'Sie'
+    tone: 'Sie',
+    drafts: [],
+    notes: [],
+    favorite: null
   };
+  var view = { cleanup: [] };
   var save = { timer: null, inflight: false, again: false, fails: 0, retry: null, lastOk: null, mode: 'idle' };
   var storeKey = null;
   var mem = {};
@@ -407,6 +411,9 @@
 
   /* ---------- Ansichten ---------- */
   function resetView() {
+    view.cleanup.forEach(function (f) { try { f(); } catch (e) { /* egal */ } });
+    view.cleanup = [];
+    Array.prototype.forEach.call(document.querySelectorAll('dialog.k-sheet'), closeDlgNode);
     clearTimeout(save.timer);
     state.fields = {};
     clear(app);
@@ -470,13 +477,17 @@
   }
 
   function showPortal() {
-    var forms = state.forms;
-    if (forms.length === 1) return showForm(forms[0]);
+    var forms = state.forms, drafts = state.drafts;
+    if (forms.length === 1 && !drafts.length) return showForm(forms[0]);
+    if (!forms.length && drafts.length === 1) return showDraft(drafts[0]);
     resetView();
     state.cur = null;
     app.appendChild(title(greeting()));
-    app.appendChild(el('p', { cls: 'k-lead', text: forms.length
+    app.appendChild(el('p', { cls: 'k-lead', text: forms.length && drafts.length
+      ? (du() ? 'Hier findest du deine Fragebögen und die Entwürfe. Such dir etwas aus, deine Eingaben werden automatisch gespeichert.' : 'Hier finden Sie Ihre Fragebögen und die Entwürfe. Wählen Sie etwas aus, Ihre Eingaben werden automatisch gespeichert.')
+      : forms.length
       ? (du() ? 'Hier findest du deine Fragebögen. Such dir einen aus, alles wird beim Ausfüllen automatisch gespeichert.' : 'Hier finden Sie Ihre Fragebögen. Wählen Sie einen aus, alles wird beim Ausfüllen automatisch gespeichert.')
+      : drafts.length ? (du() ? 'Hier findest du die Entwürfe. Schau sie dir an und sag mir, was dir gefällt und was nicht.' : 'Hier finden Sie die Entwürfe. Schauen Sie sie sich an und sagen Sie mir, was Ihnen gefällt und was nicht.')
       : (du() ? 'Im Moment ist noch nichts für dich vorbereitet.' : 'Im Moment ist noch nichts für Sie vorbereitet.') }));
     var ul = el('ul', { cls: 'k-list' });
     forms.forEach(function (f) {
@@ -484,6 +495,13 @@
       var meta = f.status === 'abgeschickt' ? 'Abgeschickt' + (f.submittedAt ? ' am ' + dmy(f.submittedAt) : '') : (c.done + ' von ' + c.total + ' beantwortet');
       var b = el('button', { cls: 'k-card', attrs: { type: 'button' } }, [el('span', { cls: 'k-card-title', text: f.title }), el('span', { cls: 'k-card-meta', text: meta })]);
       b.addEventListener('click', function () { showForm(f); });
+      ul.appendChild(el('li', null, [b]));
+    });
+    drafts.forEach(function (d) {
+      var c = draftNotes(d).length;
+      var meta = 'Entwurf ansehen und anmerken' + (c ? ' \u00B7 ' + c + (c === 1 ? ' Anmerkung' : ' Anmerkungen') : '') + (state.favorite === d.id ? ' \u00B7 Favorit' : '');
+      var b = el('button', { cls: 'k-card', attrs: { type: 'button' } }, [el('span', { cls: 'k-card-title', text: d.title }), el('span', { cls: 'k-card-meta', text: meta })]);
+      b.addEventListener('click', function () { showDraft(d); });
       ul.appendChild(el('li', null, [b]));
     });
     app.appendChild(ul);
@@ -502,7 +520,7 @@
     var ro = form.status === 'abgeschickt';
     var def = form.definition;
 
-    if (state.forms.length > 1) {
+    if (entryCount() > 1) {
       var back = el('button', { cls: 'k-link k-back', text: du() ? 'Alle Fragebögen' : 'Alle Fragebögen', attrs: { type: 'button' } });
       back.addEventListener('click', function () { flush(false).then(showPortal); });
       app.appendChild(back);
@@ -641,10 +659,464 @@
     }, showNetworkError);
   }
 
+  /* ---------- Entwürfe und Anmerkungen ---------- */
+  var KINDS = [
+    { id: 'gut', label: 'Gefällt mir', sym: '+' },
+    { id: 'schlecht', label: 'Gefällt mir nicht', sym: '\u2212' },
+    { id: 'frage', label: 'Frage', sym: '?' }
+  ];
+  function kindOf(id) { return KINDS.filter(function (k) { return k.id === id; })[0] || KINDS[0]; }
+  function collapse(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n) : s; }
+  function round4(v) { return Math.round(Math.max(0, Math.min(1, v)) * 10000) / 10000; }
+  function draftNotes(d) { return state.notes.filter(function (n) { return n.draftId === d.id; }); }
+  function draftOk(d) {
+    try { return new URL(d.url, location.href).origin === location.origin; } catch (e) { return false; }
+  }
+  function webUrl(d) {
+    try { var u = new URL(d.url); return (u.protocol === 'https:' || u.protocol === 'http:') ? u.href : null; } catch (e) { return null; }
+  }
+  function netErr(r) {
+    if (r.status === 429) return 'Gerade zu viele Anfragen. Bitte in ein paar Minuten noch einmal versuchen.';
+    if (r.status === 400) return 'Das konnte nicht gespeichert werden. Bitte Text und Auswahl prüfen.';
+    return 'Das Speichern hat nicht geklappt. Bitte noch einmal versuchen.';
+  }
+  // 404/410/423 beim Schreiben: Link-Problem anzeigen
+  function fatal(r) {
+    if (r.status === 410 || r.status === 423) { showProblem(r.data && r.data.error || (r.status === 410 ? 'abgelaufen' : 'gesperrt')); return true; }
+    return false;
+  }
+
+  /* Tiefstes erreichbares Dokument am Punkt (x, y) im Rahmen */
+  function resolveAt(ifr, x, y) {
+    var doc = ifr.contentDocument, chain = [];
+    if (!doc || !doc.documentElement) return null;
+    chain.push(doc);
+    for (var i = 0; i < 5; i++) {
+      var e = doc.elementFromPoint(x, y);
+      if (!e) return null;
+      if (e.tagName === 'IFRAME') {
+        var inner = null;
+        try { inner = e.contentDocument; } catch (er) { inner = null; }
+        if (inner && inner.documentElement) {
+          var r = e.getBoundingClientRect();
+          x -= r.left + e.clientLeft; y -= r.top + e.clientTop;
+          doc = inner; chain.push(doc);
+          continue;
+        }
+      }
+      return { el: e, doc: doc, x: x, y: y, chain: chain };
+    }
+    return null;
+  }
+  /* Tiefstes Dokument ohne Punkt: großer, erreichbarer iframe */
+  function deepest(ifr) {
+    var doc = ifr.contentDocument, ox = 0, oy = 0, chain = [];
+    if (!doc || !doc.documentElement) return null;
+    chain.push(doc);
+    for (var i = 0; i < 5; i++) {
+      var fr = doc.querySelectorAll('iframe'), pick = null, win = doc.defaultView;
+      for (var j = 0; j < fr.length; j++) {
+        var r = fr[j].getBoundingClientRect(), inner = null;
+        try { inner = fr[j].contentDocument; } catch (e) { inner = null; }
+        if (inner && inner.documentElement && r.width * r.height >= 0.5 * win.innerWidth * win.innerHeight) { pick = { f: fr[j], r: r, d: inner }; break; }
+      }
+      if (!pick) break;
+      ox += pick.r.left + pick.f.clientLeft; oy += pick.r.top + pick.f.clientTop;
+      doc = pick.d; chain.push(doc);
+    }
+    return { doc: doc, ox: ox, oy: oy, chain: chain };
+  }
+  function cssPath(el, doc) {
+    var parts = [], n = el;
+    if (n === doc.documentElement) return undefined;
+    while (n && n.nodeType === 1 && n !== doc.body && n !== doc.documentElement) {
+      var tag = n.tagName.toLowerCase();
+      if (!/^[a-z0-9-]+$/.test(tag)) return undefined;
+      var idx = 1, s = n.previousElementSibling;
+      while (s) { if (s.tagName === n.tagName) idx++; s = s.previousElementSibling; }
+      parts.unshift(tag + ':nth-of-type(' + idx + ')');
+      n = n.parentElement;
+    }
+    if (n !== doc.body) return undefined;
+    var p = 'body' + (parts.length ? ' > ' + parts.join(' > ') : '');
+    return p.length <= 400 ? p : undefined;
+  }
+  function pageOf(chain) {
+    for (var i = chain.length - 1; i >= 0; i--) {
+      try {
+        var l = chain[i].defaultView.location;
+        if (l.href.indexOf('about:') === 0) continue;
+        if (l.pathname && l.pathname.charAt(0) === '/') return l.pathname.slice(0, 300);
+      } catch (e) { /* weiter */ }
+    }
+    return undefined;
+  }
+  function makeAnchor(ifr, hit) {
+    var el = hit.el, doc = hit.doc, win = doc.defaultView, a = {};
+    var path = cssPath(el, doc); if (path) a.path = path;
+    var r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) { a.fx = round4((hit.x - r.left) / r.width); a.fy = round4((hit.y - r.top) / r.height); }
+    var de = doc.documentElement;
+    a.x = round4((hit.x + (win.pageXOffset || 0)) / Math.max(de.scrollWidth, 1));
+    a.y = round4((hit.y + (win.pageYOffset || 0)) / Math.max(de.scrollHeight, 1));
+    a.w = Math.max(200, Math.min(4000, Math.round(ifr.clientWidth)));
+    var sn = '';
+    if (el.tagName === 'IMG' || el.tagName === 'INPUT') sn = collapse(el.getAttribute('alt') || el.getAttribute('aria-label') || '', 160);
+    if (!sn) sn = collapse(el.innerText || el.textContent, 160);
+    if (!sn) sn = collapse(el.getAttribute('alt') || el.getAttribute('aria-label') || el.getAttribute('title') || '', 160);
+    if (sn) a.snippet = sn;
+    var hs = doc.querySelectorAll('h1,h2,h3'), h = null;
+    for (var i = 0; i < hs.length; i++) {
+      if (hs[i] === el || hs[i].contains(el) || (hs[i].compareDocumentPosition(el) & 4)) h = hs[i]; else if (h) break;
+    }
+    var ht = h ? collapse(h.innerText || h.textContent, 160) : '';
+    if (ht) a.heading = ht;
+    var pg = pageOf(hit.chain); if (pg) a.page = pg;
+    return a;
+  }
+  function whereText(a) {
+    if (!a) return '';
+    var t = [a.heading, a.snippet].filter(Boolean).map(function (s) { return collapse(s, 80); }).filter(function (s, i, l) { return l.indexOf(s) === i; });
+    return t.join(' \u203A ');
+  }
+
+  function closeDlgNode(d) { try { if (d.open) d.close(); } catch (e) { /* egal */ } if (d.parentNode) d.parentNode.removeChild(d); }
+
+  /* Blatt: neue oder bestehende Anmerkung */
+  function noteSheet(opts) {
+    // opts: draft, note?, anchor?, onDone(note)
+    var edit = opts.note, where = whereText(edit ? edit.anchor : opts.anchor);
+    var kind = edit ? edit.kind : '';
+    var d = el('dialog', { cls: 'k-dlg k-sheet', attrs: { 'aria-labelledby': 'ns-title' } });
+    var fs = el('fieldset', { cls: 'k-kinds' }, [el('legend', { cls: 'k-sheet-leg', text: 'Wie findest du das?'.replace('du', du() ? 'du' : 'Sie').replace('findest', du() ? 'findest' : 'finden') })]);
+    var radios = {};
+    KINDS.forEach(function (k) {
+      var inp = el('input', { attrs: { type: 'radio', name: 'ns-kind', value: k.id } });
+      if (k.id === kind) inp.checked = true;
+      radios[k.id] = inp;
+      fs.appendChild(el('label', { cls: 'k-kind' }, [inp, el('span', { cls: 'k-kind-sym', text: k.sym, attrs: { 'aria-hidden': 'true' } }), el('span', { text: k.label })]));
+    });
+    var ta = el('textarea', { cls: 'k-area k-sheet-ta', attrs: { id: 'ns-text', maxlength: 2000, rows: 4 } });
+    ta.value = edit ? edit.text : '';
+    var err = el('p', { cls: 'k-dlg-error', attrs: { role: 'alert' } }); err.hidden = true;
+    var ok = el('button', { cls: 'k-btn k-btn-fill', text: 'Speichern', attrs: { type: 'button' } });
+    var cancel = el('button', { cls: 'k-btn', text: 'Abbrechen', attrs: { type: 'button' } });
+    d.appendChild(el('h2', { cls: 'k-dlg-title', text: edit ? 'Anmerkung ändern' : (where || !opts.general ? 'Anmerkung zur Stelle' : 'Allgemeine Anmerkung'), attrs: { id: 'ns-title' } }));
+    if (where) d.appendChild(el('p', { cls: 'k-sheet-where', text: 'Bei: ' + where }));
+    d.appendChild(fs);
+    d.appendChild(el('label', { cls: 'k-q-label k-sheet-lab', text: du() ? 'Dein Kommentar' : 'Ihr Kommentar', attrs: { 'for': 'ns-text' } }));
+    d.appendChild(ta);
+    d.appendChild(err);
+    d.appendChild(el('div', { cls: 'k-dlg-actions' }, [ok, cancel]));
+    document.body.appendChild(d);
+    var busy = false;
+    function close() { if (busy) return; closeDlgNode(d); if (opts.onClose) opts.onClose(); }
+    d.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    cancel.addEventListener('click', close);
+    ok.addEventListener('click', function () {
+      var k = ''; for (var id in radios) if (radios[id].checked) k = id;
+      var text = ta.value.trim();
+      err.hidden = false;
+      if (!k) { err.textContent = 'Bitte eine Art wählen: Gefällt mir, Gefällt mir nicht oder Frage.'; return; }
+      if (!text) { err.textContent = du() ? 'Bitte schreib kurz etwas dazu.' : 'Bitte schreiben Sie kurz etwas dazu.'; ta.focus(); return; }
+      err.hidden = true; busy = true; ok.disabled = true; cancel.disabled = true;
+      var req = edit
+        ? request('PUT', '/p/notes/' + encodeURIComponent(edit.id), { kind: k, text: text })
+        : request('POST', '/p/drafts/' + encodeURIComponent(opts.draft.id) + '/notes', opts.anchor ? { kind: k, text: text, anchor: opts.anchor } : { kind: k, text: text });
+      req.then(function (r) {
+        busy = false; ok.disabled = false; cancel.disabled = false;
+        if (r.ok && r.data && r.data.note) { closeDlgNode(d); if (opts.onClose) opts.onClose(); opts.onDone(r.data.note); return; }
+        if (fatal(r)) { closeDlgNode(d); return; }
+        err.textContent = netErr(r) + ' Dein Text bleibt erhalten.'.replace('Dein', du() ? 'Dein' : 'Ihr'); err.hidden = false;
+      }, function () {
+        busy = false; ok.disabled = false; cancel.disabled = false;
+        err.textContent = 'Keine Verbindung. ' + (du() ? 'Dein' : 'Ihr') + ' Text bleibt erhalten, bitte noch einmal versuchen.'; err.hidden = false;
+      });
+    });
+    d.showModal();
+    (kind ? ta : fs.querySelector('input')).focus();
+  }
+
+  function showDraft(d) {
+    resetView();
+    state.cur = null;
+    var multi = entryCount() > 1;
+    if (multi) {
+      var back = el('button', { cls: 'k-link k-back', text: 'Zur\u00FCck zur \u00DCbersicht', attrs: { type: 'button' } });
+      back.addEventListener('click', showPortal);
+      app.appendChild(back);
+    }
+    app.appendChild(title(d.title));
+    if (d.note) app.appendChild(el('div', { cls: 'k-done k-draft-note' }, [el('p', { text: d.note })]));
+    var canFrame = draftOk(d);
+    app.appendChild(el('p', { cls: 'k-note', text: canFrame
+      ? (du() ? 'Schau dir den Entwurf in Ruhe an. Schalte „Anmerken“ ein und tipp auf die Stelle, die du kommentieren möchtest. Zum Scrollen schaltest du „Anmerken“ wieder aus.'
+        : 'Schauen Sie sich den Entwurf in Ruhe an. Schalten Sie „Anmerken“ ein und tippen Sie auf die Stelle, die Sie kommentieren möchten. Zum Scrollen schalten Sie „Anmerken“ wieder aus.')
+      : (du() ? 'Diesen Entwurf kannst du hier nicht direkt markieren. Öffne ihn in einem neuen Tab und schreib deine Gedanken danach als allgemeine Anmerkung.'
+        : 'Diesen Entwurf können Sie hier nicht direkt markieren. Öffnen Sie ihn in einem neuen Tab und schreiben Sie Ihre Gedanken danach als allgemeine Anmerkung.') }));
+
+    var toolbar = el('div', { cls: 'k-tools' });
+    var markBtn = null, ifr = null, overlay = null, layer = null, stage = null;
+    var marking = false, markable = canFrame;
+    if (canFrame) {
+      markBtn = el('button', { cls: 'k-btn k-tool', text: 'Anmerken', attrs: { type: 'button', 'aria-pressed': 'false' } });
+      toolbar.appendChild(markBtn);
+    }
+    var url = webUrl(d);
+    if (url) toolbar.appendChild(el('a', { cls: 'k-btn k-tool', text: 'In neuem Tab öffnen', attrs: { href: url, target: '_blank', rel: 'noopener noreferrer' } }));
+    var genBtn = el('button', { cls: 'k-btn k-tool', text: 'Allgemeine Anmerkung', attrs: { type: 'button' } });
+    toolbar.appendChild(genBtn);
+    app.appendChild(toolbar);
+
+    var favBox = null;
+    if (state.drafts.length >= 2) {
+      var favBtn = el('button', { cls: 'k-btn k-tool k-fav', attrs: { type: 'button', 'aria-pressed': 'false' } });
+      var favMsg = el('p', { cls: 'k-note k-fav-msg', attrs: { role: 'status' } });
+      var syncFav = function () {
+        var isFav = state.favorite === d.id;
+        favBtn.textContent = isFav ? '\u2605 Das ist mein Favorit' : 'Das ist mein Favorit';
+        favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+        var cur = state.drafts.filter(function (x) { return x.id === state.favorite; })[0];
+        favMsg.textContent = cur ? (isFav ? (du() ? 'Du hast diesen Entwurf als Favorit gewählt.' : 'Sie haben diesen Entwurf als Favorit gewählt.') : (du() ? 'Dein Favorit ist bisher: ' : 'Ihr Favorit ist bisher: ') + cur.title) : '';
+      };
+      favBtn.addEventListener('click', function () {
+        var target = state.favorite === d.id ? null : d.id;
+        favBtn.disabled = true;
+        request('PUT', '/p/favorite', { draftId: target }).then(function (r) {
+          favBtn.disabled = false;
+          if (r.ok) { state.favorite = r.data && 'favorite' in r.data ? r.data.favorite : target; syncFav(); return; }
+          if (fatal(r)) return;
+          favMsg.textContent = netErr(r);
+        }, function () { favBtn.disabled = false; favMsg.textContent = 'Keine Verbindung. Bitte noch einmal versuchen.'; });
+      });
+      toolbar.appendChild(favBtn);
+      favBox = favMsg;
+      syncFav();
+    }
+    var hintEl2 = el('p', { cls: 'k-note k-mark-hint', attrs: { role: 'status' } });
+    hintEl2.hidden = true;
+
+    var poll = null;
+    if (canFrame) {
+      stage = el('div', { cls: 'k-stage' });
+      ifr = el('iframe', { cls: 'k-frame', attrs: { src: d.url, title: 'Entwurf: ' + d.title, referrerpolicy: 'no-referrer' } });
+      overlay = el('div', { cls: 'k-overlay' }); overlay.hidden = true;
+      layer = el('div', { cls: 'k-marks' });
+      stage.appendChild(ifr); stage.appendChild(overlay); stage.appendChild(layer);
+      app.appendChild(stage);
+    }
+    if (favBox) app.appendChild(favBox);
+    if (stage) app.insertBefore(hintEl2, stage); else app.appendChild(hintEl2);
+
+    var listWrap = el('section', { cls: 'k-notes' });
+    app.appendChild(listWrap);
+
+    /* Markierungen */
+    var bound = null, pending = null;
+    function reposition() {
+      if (!layer) return;
+      var info = null;
+      try { info = deepest(ifr); } catch (e) { info = null; }
+      Array.prototype.forEach.call(layer.children, function (m) {
+        var n = state.notes.filter(function (x) { return x.id === m.getAttribute('data-id'); })[0];
+        if (!n || !n.anchor || !info) { m.hidden = true; return; }
+        var pos = null;
+        try { pos = anchorPos(info, n.anchor); } catch (e) { pos = null; }
+        if (!pos) { m.hidden = true; return; }
+        m.hidden = false;
+        m.style.left = pos.x + 'px'; m.style.top = pos.y + 'px';
+      });
+    }
+    function anchorPos(info, a) {
+      var doc = info.doc, win = doc.defaultView, x = null, y = null, el2 = null;
+      if (a.path) { try { el2 = doc.querySelector(a.path); } catch (e) { el2 = null; } }
+      if (el2) {
+        var r = el2.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && typeof a.fx === 'number' && typeof a.fy === 'number') { x = r.left + a.fx * r.width; y = r.top + a.fy * r.height; }
+        else if (r.width > 0 || r.height > 0) { x = r.left + r.width / 2; y = r.top + Math.min(r.height / 2, 20); }
+      }
+      if (x == null && typeof a.x === 'number' && typeof a.y === 'number') {
+        var de = doc.documentElement;
+        x = a.x * de.scrollWidth - (win.pageXOffset || 0); y = a.y * de.scrollHeight - (win.pageYOffset || 0);
+      }
+      if (x == null) return null;
+      if (x < 0 || y < 0 || x > win.innerWidth || y > win.innerHeight) return null;
+      x += info.ox; y += info.oy;
+      if (x < 0 || y < 0 || x > stage.clientWidth || y > stage.clientHeight) return null;
+      return { x: x, y: y };
+    }
+    function bind() {
+      var info = null;
+      try { info = deepest(ifr); } catch (e) { info = null; }
+      if (!info) { if (markable && bound !== 'x') { /* noch nicht geladen */ } return; }
+      if (bound === info.doc) return;
+      bound = info.doc;
+      var raf = 0;
+      var fn = function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; reposition(); }); };
+      try { info.doc.defaultView.addEventListener('scroll', fn, { passive: true }); info.doc.defaultView.addEventListener('resize', fn); } catch (e) { /* egal */ }
+      reposition();
+    }
+    function drawMarks() {
+      if (!layer) return;
+      clear(layer);
+      draftNotes(d).forEach(function (n, i) {
+        if (!n.anchor) return;
+        var k = kindOf(n.kind);
+        var m = el('button', { cls: 'k-mark k-mark-' + k.id, text: String(i + 1), attrs: { type: 'button', 'data-id': n.id, 'aria-label': 'Anmerkung ' + (i + 1) + ': ' + k.label } });
+        m.hidden = true;
+        m.addEventListener('click', function () { var li = $('note-' + n.id); if (li) { li.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }); var b = li.querySelector('button'); if (b) b.focus({ preventScroll: true }); } });
+        layer.appendChild(m);
+      });
+      reposition();
+    }
+    function scrollToNote(n) {
+      var info = null;
+      try { info = deepest(ifr); } catch (e) { info = null; }
+      if (!info || !n.anchor) return;
+      var done = false;
+      if (n.anchor.path) {
+        try { var t = info.doc.querySelector(n.anchor.path); if (t) { t.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'center' }); done = true; } } catch (e) { /* egal */ }
+      }
+      if (!done && typeof n.anchor.y === 'number') {
+        try { info.doc.defaultView.scrollTo(0, n.anchor.y * info.doc.documentElement.scrollHeight - info.doc.defaultView.innerHeight / 2); } catch (e2) { /* egal */ }
+      }
+      stage.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
+      setTimeout(reposition, 400);
+    }
+
+    /* Liste */
+    function drawList() {
+      clear(listWrap);
+      var notes = draftNotes(d);
+      listWrap.appendChild(el('h2', { cls: 'k-notes-h', text: 'Anmerkungen zu diesem Entwurf (' + notes.length + ')' }));
+      if (!notes.length) {
+        listWrap.appendChild(el('p', { cls: 'k-note', text: du() ? 'Noch keine Anmerkungen. Alles, was du hier schreibst, sehe ich später gesammelt.' : 'Noch keine Anmerkungen. Alles, was Sie hier schreiben, sehe ich später gesammelt.' }));
+        return;
+      }
+      var ul = el('ul', { cls: 'k-nlist' });
+      notes.forEach(function (n, i) {
+        var k = kindOf(n.kind), w = whereText(n.anchor);
+        var numNode;
+        if (n.anchor && canFrame) {
+          numNode = el('button', { cls: 'k-num k-mark-' + k.id, text: String(i + 1), attrs: { type: 'button', 'aria-label': 'Zur Stelle von Anmerkung ' + (i + 1) + ' springen' } });
+          numNode.addEventListener('click', function () { scrollToNote(n); });
+        } else numNode = el('span', { cls: 'k-num k-num-static k-mark-' + k.id, text: String(i + 1) });
+        var edit = el('button', { cls: 'k-link', text: 'Ändern', attrs: { type: 'button', 'aria-label': 'Anmerkung ' + (i + 1) + ' ändern' } });
+        var del = el('button', { cls: 'k-link', text: 'Löschen', attrs: { type: 'button', 'aria-label': 'Anmerkung ' + (i + 1) + ' löschen' } });
+        edit.addEventListener('click', function () {
+          noteSheet({ draft: d, note: n, onDone: function (nn) { replaceNote(nn); refresh(); } });
+        });
+        del.addEventListener('click', function () {
+          askDialog({
+            title: 'Anmerkung löschen?', text: du() ? 'Diese Anmerkung wird gelöscht. Das kannst du nicht rückgängig machen.' : 'Diese Anmerkung wird gelöscht. Das können Sie nicht rückgängig machen.',
+            ok: 'Löschen', cancel: 'Behalten',
+            onOk: function (okb, cb, done) {
+              okb.disabled = true; cb.disabled = true; $('dlg-error').hidden = true;
+              request('POST', '/p/notes/' + encodeURIComponent(n.id) + '/delete').then(function (r) {
+                okb.disabled = false; cb.disabled = false;
+                if (r.ok || r.status === 404) { state.notes = state.notes.filter(function (x) { return x.id !== n.id; }); done(true); refresh(); return; }
+                if (fatal(r)) { done(false); return; }
+                var er = $('dlg-error'); er.textContent = netErr(r); er.hidden = false;
+              }, function () { okb.disabled = false; cb.disabled = false; var er = $('dlg-error'); er.textContent = 'Keine Verbindung. Bitte noch einmal versuchen.'; er.hidden = false; });
+            }
+          });
+        });
+        ul.appendChild(el('li', { cls: 'k-nitem', attrs: { id: 'note-' + n.id } }, [
+          numNode,
+          el('div', { cls: 'k-nbody' }, [
+            el('p', { cls: 'k-nkind' }, [el('span', { text: k.sym + ' ', attrs: { 'aria-hidden': 'true' } }), el('span', { text: k.label }), n.done ? el('span', { cls: 'k-ndone', text: ' \u00B7 erledigt' }) : null]),
+            el('p', { cls: 'k-ntext', text: n.text }),
+            w ? el('p', { cls: 'k-nwhere', text: 'Bei: ' + w }) : null,
+            el('div', { cls: 'k-nact' }, [edit, del])
+          ])
+        ]));
+      });
+      listWrap.appendChild(ul);
+    }
+    function replaceNote(nn) {
+      var found = false;
+      state.notes = state.notes.map(function (x) { if (x.id === nn.id) { found = true; return nn; } return x; });
+      if (!found) state.notes.push(nn);
+    }
+    function refresh() { drawList(); drawMarks(); }
+
+    /* Anmerken-Modus */
+    function setMarking(on) {
+      marking = on && markable;
+      if (!markBtn) return;
+      markBtn.setAttribute('aria-pressed', marking ? 'true' : 'false');
+      markBtn.classList.toggle('is-on', marking);
+      overlay.hidden = !marking;
+      hintEl2.hidden = !marking && markable;
+      if (marking) {
+        hintEl2.textContent = du() ? 'Tipp jetzt auf die Stelle im Entwurf.' : 'Tippen Sie jetzt auf die Stelle im Entwurf.';
+        // Hinweis und Rahmen ins Bild holen, damit man sieht, wo getippt wird
+        try { hintEl2.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { /* egal */ }
+      }
+    }
+    function unmarkable() {
+      markable = false; setMarking(false);
+      if (markBtn) { markBtn.disabled = true; }
+      hintEl2.hidden = false;
+      hintEl2.textContent = du() ? 'In diesem Entwurf kann ich keine Stelle markieren. Du kannst ihn in einem neuen Tab öffnen und eine allgemeine Anmerkung schreiben.' : 'In diesem Entwurf kann keine Stelle markiert werden. Sie können ihn in einem neuen Tab öffnen und eine allgemeine Anmerkung schreiben.';
+    }
+    if (markBtn) {
+      markBtn.addEventListener('click', function () { setMarking(!marking); });
+      overlay.addEventListener('click', function (e) {
+        var r = overlay.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = null;
+        try { hit = resolveAt(ifr, x, y); } catch (er) { hit = null; }
+        if (!hit) { unmarkable(); return; }
+        var anchor;
+        try { anchor = makeAnchor(ifr, hit); } catch (er2) { unmarkable(); return; }
+        if (pending && pending.parentNode) pending.parentNode.removeChild(pending);
+        pending = el('span', { cls: 'k-mark k-mark-pending', attrs: { 'aria-hidden': 'true' } });
+        pending.style.left = x + 'px'; pending.style.top = y + 'px';
+        layer.appendChild(pending);
+        setMarking(false);
+        noteSheet({ draft: d, anchor: anchor, onDone: function (nn) { replaceNote(nn); refresh(); },
+          onClose: function () { if (pending && pending.parentNode) pending.parentNode.removeChild(pending); pending = null; if (markBtn) markBtn.focus(); } });
+      });
+      ifr.addEventListener('load', function () { bound = null; bind(); setTimeout(function () { bound = null; bind(); }, 800); });
+      poll = setInterval(function () { bind(); reposition(); }, 1000);
+      view.cleanup.push(function () { clearInterval(poll); });
+    }
+    genBtn.addEventListener('click', function () {
+      noteSheet({ draft: d, general: true, onDone: function (nn) { replaceNote(nn); refresh(); }, onClose: function () { genBtn.focus(); } });
+    });
+
+    /* Fertig */
+    var notify = el('button', { cls: 'k-btn k-btn-fill', text: 'Fertig, Veit Bescheid geben', attrs: { type: 'button' } });
+    var notifyMsg = el('p', { cls: 'k-note', attrs: { role: 'status' } });
+    notify.addEventListener('click', function () {
+      notify.disabled = true; notifyMsg.textContent = '';
+      request('POST', '/p/drafts/notify').then(function (r) {
+        notify.disabled = false;
+        if (r.ok) { notifyMsg.textContent = du() ? 'Danke! Ich schaue mir deine Anmerkungen an und melde mich. Du kannst jederzeit weitere ergänzen.' : 'Danke! Ich schaue mir Ihre Anmerkungen an und melde mich. Sie können jederzeit weitere ergänzen.'; return; }
+        if (fatal(r)) return;
+        notifyMsg.textContent = netErr(r);
+      }, function () { notify.disabled = false; notifyMsg.textContent = 'Keine Verbindung. Bitte noch einmal versuchen.'; });
+    });
+    app.appendChild(el('section', { cls: 'k-submit' }, [
+      el('h2', { text: 'Fertig?' }),
+      el('p', { text: du() ? 'Wenn du alles angemerkt hast, gib mir kurz Bescheid. Du kannst danach trotzdem weitere Anmerkungen schreiben.' : 'Wenn Sie alles angemerkt haben, geben Sie mir kurz Bescheid. Sie können danach trotzdem weitere Anmerkungen schreiben.' }),
+      notify, notifyMsg
+    ]));
+
+    refresh();
+    setFoot();
+    focusTop();
+    if (canFrame) setTimeout(bind, 300);
+  }
+
+  function entryCount() { return state.forms.length + state.drafts.length; }
+
   /* ---------- Laden ---------- */
   function adopt(data) {
     state.portal = data.portal || {};
     state.tone = state.portal.tone === 'du' ? 'du' : 'Sie';
+    state.drafts = Array.isArray(data.drafts) ? data.drafts : [];
+    state.notes = Array.isArray(data.notes) ? data.notes : [];
+    state.favorite = state.portal.favorite || null;
     var store = readStore();
     state.forms = (data.forms || []).map(function (f) {
       f.answers = f.answers && typeof f.answers === 'object' ? f.answers : {};
