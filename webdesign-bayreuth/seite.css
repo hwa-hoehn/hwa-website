@@ -11,3 +11,4 @@
 .wb-faq h3:first-child { margin-top: 0; }
 .wb-faq p { margin: 0; max-width: 34em; color: var(--text-secondary); }
 .rc-end-dark .rc-actions .btn { text-align: center; }
+.wb-figure-gap { margin-bottom: clamp(56px, 6vw, 80px); }
