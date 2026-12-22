@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Vorschau</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f3f1;color:#1f2022;font:17px/1.5 system-ui,sans-serif}p{max-width:30ch;padding:24px;text-align:center}</style>
+</head>
+<body>
+<p id="m" role="status">Vorschau wird geladen …</p>
+<script>
+(async function () {
+  var m = document.getElementById('m'), h = location.hash.slice(1);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(h)) { m.textContent = 'Dieser Link ist nicht vollständig. Bitte den ganzen Link aus der Nachricht antippen.'; return; }
+  if (!('serviceWorker' in navigator) || !window.crypto || !crypto.subtle) { m.textContent = 'Dieser Browser kann die Vorschau nicht zeigen. Bitte den Link in Safari oder Chrome öffnen.'; return; }
+  try {
+    var r = await navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' });
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) await new Promise(function (ok) { navigator.serviceWorker.addEventListener('controllerchange', ok, { once: true }); setTimeout(ok, 3000); });
+    var s = h.replace(/-/g, '+').replace(/_/g, '/') + '=';
+    var k = Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); });
+    var a = await new Promise(function (ok, no) { var c = new MessageChannel(); c.port1.onmessage = function (e) { ok(e.data); }; setTimeout(no, 15000); r.active.postMessage(k, [c.port2]); });
+    if (a !== 'ok') { m.textContent = 'Dieser Link ist nicht vollständig oder abgelaufen.'; return; }
+    location.replace(location.pathname);
+  } catch (e) { m.textContent = 'Die Vorschau lädt gerade nicht. Bitte den Link in Safari oder Chrome öffnen.'; }
+})();
+</script>
+</body>
+</html>
