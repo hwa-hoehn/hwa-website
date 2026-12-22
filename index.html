@@ -23,7 +23,7 @@
 
 <link rel="preload" href="assets/fonts/instrument-sans-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window)document.documentElement.classList.add('motion');</script>
-<link rel="stylesheet" href="style.css?v=2026122201">
+<link rel="stylesheet" href="style.css?v=2026122202">
 <link rel="icon" href="assets/hwa-favicon/favicon.ico" sizes="any">
 <link rel="icon" href="assets/hwa-favicon/favicon-32x32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="assets/hwa-favicon/favicon-16x16.png" type="image/png" sizes="16x16">
@@ -134,53 +134,53 @@
   <div class="section-inner">
     <h2 class="section-title">Arbeiten</h2>
 
-    <article class="work-rotary">
-      <a class="work-shot" href="/arbeiten/rotary/" aria-label="Projekt Rotary Club Kulmbach ansehen">
-        <picture>
-          <source srcset="assets/portfolio/portfolio-rotary-720.webp 720w, assets/portfolio/portfolio-rotary.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
-          <img src="assets/portfolio/portfolio-rotary.jpg" alt="Website des Rotary Club Kulmbach zur Adventskalender-Verlosung, Startseite am Computer und am Handy" width="1440" height="900" loading="lazy">
-        </picture>
-      </a>
-      <div class="work-meta">
-        <div class="work-text">
-          <h3>Rotary Club Kulmbach</h3>
-          <p>Seite zur Adventskalender-Verlosung. Wer ein Los hat, sieht nach Eingabe der Nummer sofort, ob es gewonnen hat.</p>
-          <p class="work-links"><a class="text-link" href="/arbeiten/rotary/">Zum Projekt</a><a class="text-link text-link-quiet" href="https://rotaryclub-kulmbach.de/" target="_blank" rel="noopener">rotaryclub-kulmbach.de</a></p>
+    <ul class="pj-names" id="pjNames">
+      <li><button type="button" aria-pressed="true">Rotary Club Kulmbach</button></li>
+      <li><button type="button" aria-pressed="false">BMA Studio</button></li>
+      <li><button type="button" aria-pressed="false">Auftragsabgleich</button></li>
+    </ul>
+    <div class="pj" id="pj" tabindex="0" role="group" aria-label="Projekte, zum Wechseln wischen">
+      <article class="pj-slide is-on">
+        <a class="pj-stage pj-rotary" href="/arbeiten/rotary/" draggable="false" aria-label="Projekt Rotary Club Kulmbach ansehen">
+          <img class="pj-d" src="assets/portfolio/rotary-desktop.webp" srcset="assets/portfolio/rotary-desktop-640.webp 640w, assets/portfolio/rotary-desktop.webp 1500w" sizes="(min-width: 1240px) 743px, 68vw" width="1500" height="938" alt="" loading="lazy" draggable="false">
+          <img class="pj-m" src="assets/portfolio/rotary-handy.webp" width="360" height="779" alt="" loading="lazy" draggable="false">
+        </a>
+        <div class="pj-text">
+          <div>
+            <h3>Rotary Club Kulmbach</h3>
+            <p>Seite zur Adventskalender-Verlosung. Wer ein Los hat, sieht nach Eingabe der Nummer sofort, ob es gewonnen hat.</p>
+            <p class="work-links"><a class="text-link" href="/arbeiten/rotary/">Zum Projekt</a><a class="text-link text-link-quiet" href="https://rotaryclub-kulmbach.de/" target="_blank" rel="noopener">rotaryclub-kulmbach.de</a></p>
+          </div>
+          <div class="pj-facts">
+            <p class="pj-num">40.000+</p>
+            <p class="small">Aufrufe vom 1. bis 22. Dezember 2026, ohne Cookies gezählt</p>
+          </div>
         </div>
-        <dl class="work-stats">
-          <div><dt>Aufrufe in unter einem Monat</dt><dd>40.000+</dd></div>
-        </dl>
-      </div>
-      <p class="small work-note">1. bis 22. Dezember 2026, von der Seite selbst ohne Cookies gezählt.</p>
-    </article>
-
-    <article class="work-bma">
-      <a class="work-shot" href="https://studio-bma.de/" target="_blank" rel="noopener" aria-label="Website von BMA Studio ansehen">
-        <picture>
-          <source srcset="assets/portfolio/portfolio-bma-720.webp 720w, assets/portfolio/portfolio-bma.webp 1440w" sizes="(min-width: 1200px) 1136px, calc(100vw - 40px)" type="image/webp">
-          <img src="assets/portfolio/portfolio-bma.jpg" alt="Website des Friseursalons BMA Studio in Bayreuth, Startseite am Computer und am Handy" width="1440" height="900" loading="lazy">
-        </picture>
-      </a>
-      <div class="work-meta">
-        <div class="work-text">
-          <h3>BMA Studio</h3>
-          <p class="work-links"><a class="text-link" href="https://studio-bma.de/" target="_blank" rel="noopener">studio-bma.de</a></p>
+      </article>
+      <article class="pj-slide">
+        <a class="pj-stage pj-bma" href="https://studio-bma.de/" target="_blank" rel="noopener" draggable="false" aria-label="Website von BMA Studio ansehen">
+          <img class="pj-d" src="assets/portfolio/bma-desktop.webp" srcset="assets/portfolio/bma-desktop-640.webp 640w, assets/portfolio/bma-desktop.webp 1500w" sizes="(min-width: 1240px) 743px, 68vw" width="1500" height="873" alt="" loading="lazy" draggable="false">
+          <img class="pj-m" src="assets/portfolio/bma-handy.webp" width="360" height="779" alt="" loading="lazy" draggable="false">
+        </a>
+        <div class="pj-text">
+          <div>
+            <h3>BMA Studio</h3>
+            <p>Der Friseursalon von Friseurmeister Burak Aydin an der Uni Bayreuth. Mit Preisen, Öffnungszeiten und dem Weg zum Laden, auf Deutsch, Englisch und Türkisch.</p>
+            <p class="work-links"><a class="text-link" href="https://studio-bma.de/" target="_blank" rel="noopener">studio-bma.de</a></p>
+          </div>
         </div>
-        <div class="work-text">
-          <p>Der Friseursalon von Friseurmeister Burak Aydin an der Uni Bayreuth. Die Seite zeigt Preise, Öffnungszeiten und den Weg zum Laden, auf Deutsch, Englisch und Türkisch.</p>
+      </article>
+      <article class="pj-slide">
+        <div class="pj-stage pj-erp"><img src="assets/portfolio/portfolio-erp-icon.svg" width="800" height="600" alt="" loading="lazy" draggable="false"></div>
+        <div class="pj-text">
+          <div>
+            <h3>Auftragsabgleich</h3>
+            <p>Liest Auftragsbestätigungen von Lieferanten aus und gleicht sie mit den Bestellungen im Warenwirtschaftssystem ab. Vorher lief das Position für Position von Hand.</p>
+          </div>
+          <div class="pj-facts"><p class="small">Automatisierung für einen mittelständischen Betrieb. Ohne Firmennamen, weil die Daten intern sind.</p></div>
         </div>
-      </div>
-    </article>
-
-    <article class="work-erp">
-      <img src="assets/portfolio/portfolio-erp-icon.svg" alt="" width="800" height="600" loading="lazy">
-      <div class="work-text">
-        <h3>Auftragsabgleich</h3>
-        <p class="small">Automatisierung für einen mittelständischen Betrieb</p>
-        <p>Das Programm liest Auftragsbestätigungen von Lieferanten aus und gleicht sie mit den Bestellungen im Warenwirtschaftssystem ab. Was vorher Position für Position von Hand lief, prüft jetzt das Programm.</p>
-        <p class="small">Ohne Firmennamen, weil die Daten intern sind.</p>
-      </div>
-    </article>
+      </article>
+    </div>
 
     <div class="work-examples">
       <h3>Beispiele</h3>
@@ -430,6 +430,6 @@
 <button type="button" id="backToTop" class="back-to-top" aria-label="Nach oben scrollen">
   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 14V4M4 8L9 3L14 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
-<script src="script.js?v=2026122201"></script>
+<script src="script.js?v=2026122202"></script>
 </body>
 </html>
