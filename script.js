@@ -228,3 +228,37 @@ if (form) {
   window.addEventListener('resize', () => { stage.scrollLeft = active * stage.clientWidth; update(); });
   update();
 })();
+
+// ===== Projekte: wischen, ziehen oder Namen antippen =====
+(function projekte() {
+  const pj = document.getElementById('pj');
+  if (!pj) return;
+  const slides = [...pj.children], names = [...document.querySelectorAll('#pjNames button')];
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  let on = 0, raf = 0, drag = null, moved = false;
+  const max = () => pj.scrollWidth - pj.clientWidth;
+  const at = i => Math.min(max(), slides[i].offsetLeft - slides[0].offsetLeft);
+  const near = x => slides.reduce((b, _, i) => Math.abs(at(i) - x) < Math.abs(at(b) - x) ? i : b, 0);
+  const mark = i => { on = i; slides.forEach((s, n) => s.classList.toggle('is-on', n === i)); names.forEach((b, n) => b.setAttribute('aria-pressed', n === i)); };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; if (!drag) pj.style.scrollSnapType = ''; };
+  const go = i => {
+    i = Math.max(0, Math.min(slides.length - 1, i)); stop(); mark(i);
+    const to = at(i), from = pj.scrollLeft, t0 = performance.now();
+    if (still.matches) { pj.scrollLeft = to; return; }
+    pj.style.scrollSnapType = 'none';
+    const step = t => { const p = Math.min(1, Math.max(0, (t - t0) / 600)); pj.scrollLeft = from + (to - from) * (1 - Math.pow(1 - p, 4)); if (p < 1) raf = requestAnimationFrame(step); else stop(); };
+    raf = requestAnimationFrame(step);
+  };
+  names.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  pj.addEventListener('scroll', () => { if (!raf) { const i = near(pj.scrollLeft); if (i !== on) mark(i); } }, { passive: true });
+  pj.addEventListener('wheel', stop, { passive: true });
+  pj.addEventListener('keydown', e => { if (e.target === pj && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); go(on + (e.key === 'ArrowRight' ? 1 : -1)); } });
+  pj.addEventListener('pointerdown', e => { stop(); moved = false; if (e.pointerType === 'mouse' && !e.button) drag = { x: e.clientX, l: pj.scrollLeft, i: on }; });
+  addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (!moved && Math.abs(d) < 6) return; moved = true; pj.style.scrollSnapType = 'none'; pj.classList.add('is-grabbing'); pj.scrollLeft = drag.l - d; });
+  addEventListener('pointerup', e => { if (!drag) return; const d = e.clientX - drag.x, i = drag.i; drag = null; pj.classList.remove('is-grabbing'); if (moved) go(Math.abs(d) > 80 ? i + (d < 0 ? 1 : -1) : i); });
+  pj.addEventListener('click', e => {
+    if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
+    const i = slides.findIndex(s => s.contains(e.target));
+    if (i > -1 && i !== on) { e.preventDefault(); go(i); }
+  }, true);
+})();
